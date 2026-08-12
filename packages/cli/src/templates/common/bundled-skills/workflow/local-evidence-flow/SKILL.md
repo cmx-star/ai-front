@@ -41,7 +41,7 @@ frame -> solution -> slice -> build -> verify -> review
 每个阶段结束时先把可恢复证据写入当前 Task，再展示简洁检查点：
 
 ```bash
-python3 ./.trellis/scripts/task.py progress <task> "frame passed: scope and acceptance confirmed" --kind checkpoint
+python3 ./.trellis/scripts/task.py progress <task> "frame 已通过：范围与验收标准已确认" --kind checkpoint
 python3 ./.trellis/scripts/task.py receipt <task> --stage verify -- <verification-command>
 python3 ./.trellis/scripts/task.py status <task> --json
 ```
@@ -50,6 +50,11 @@ python3 ./.trellis/scripts/task.py status <task> --json
   `diagnose` 可以返回前述任一阶段。
 - `progress.md` 记录阶段、决定、偏离、失败尝试和下一动作。
 - `receipts.jsonl` 保存验证命令、退出码、时间和运行标识。
+- `prd.md`、`design.md`、`implement.md`、`progress.md` 等面向人的 Markdown
+  默认使用中文；只有用户明确要求或外部契约要求英文时才使用英文。命令、路径、
+  代码标识、JSON/JSONL 字段名、枚举值和固定状态值保留原始形式。
+- Markdown 时间使用本地可读格式并标明 UTC 偏移；`receipts.jsonl`、`task.json`
+  等机器字段继续使用 ISO 8601。
 - `review` 结束后进入用户最终审核。新 Task 未获得 `approved` 前不得归档，
   不按重试次数自动放行。
 

@@ -26,12 +26,23 @@ def _utc_now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
+def _local_markdown_time() -> str:
+    """Return a local, human-readable timestamp for Markdown records."""
+    now = datetime.now().astimezone()
+    offset = now.strftime("%z")
+    formatted_offset = f"{offset[:3]}:{offset[3:]}"
+    return (
+        f"{now.year}年{now.month}月{now.day}日 "
+        f"{now:%H:%M:%S}（UTC{formatted_offset}）"
+    )
+
+
 def _progress_template(title: str) -> str:
-    return f"""# Progress: {title}
+    return f"""# 进度：{title}
 
-This file records work that must survive across AI conversations and sessions.
+本文档记录需要跨 AI 对话和会话保留的工作进度。
 
-## Timeline
+## 时间线
 
 """
 
@@ -93,7 +104,7 @@ def cmd_progress(args: argparse.Namespace) -> int:
     task_dir, _ = resolved
     context = getattr(args, "run", None) or resolve_context_key() or "unscoped"
     kind = getattr(args, "kind", "note")
-    entry = f"- {_utc_now()} | {context} | {kind} | {args.message}\n"
+    entry = f"- {_local_markdown_time()} | {context} | {kind} | {args.message}\n"
     if not append_text(task_dir / FILE_PROGRESS, entry):
         print(colored("Error: Failed to append progress", Colors.RED), file=sys.stderr)
         return 1

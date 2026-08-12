@@ -94,6 +94,21 @@ describe("company bundled skills", () => {
     }
   });
 
+  it("requires Chinese-first human-readable task records", () => {
+    const bundled = getBundledSkillTemplates();
+    const skillContent = (name: string): string =>
+      bundled
+        .find((skill) => skill.name === name)
+        ?.files.find((file) => file.relativePath === "SKILL.md")?.content ?? "";
+
+    expect(skillContent("direct-workflow")).toContain(
+      "面向人的 Markdown 文档与任务留痕默认使用中文",
+    );
+    expect(skillContent("local-evidence-flow")).toContain(
+      "机器字段继续使用 ISO 8601",
+    );
+  });
+
   it("resolves every bundled skill for every platform", () => {
     for (const tool of Object.values(AI_TOOLS)) {
       const paths = new Set(

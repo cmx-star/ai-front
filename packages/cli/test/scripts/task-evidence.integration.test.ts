@@ -71,6 +71,11 @@ describe.skipIf(!hasPython())("task evidence lifecycle", () => {
     expect(fs.existsSync(path.join(tmp, task, "progress.md"))).toBe(true);
     expect(fs.readFileSync(path.join(tmp, task, "receipts.jsonl"), "utf-8")).toBe("");
 
+    const prd = fs.readFileSync(path.join(tmp, task, "prd.md"), "utf-8");
+    expect(prd).toContain("## 目标");
+    expect(prd).toContain("## 需求");
+    expect(prd).toContain("## 验收标准");
+
     expect(
       runTask(tmp, ["progress", task, "first step", "--run", "conversation-a"])
         .status,
@@ -81,8 +86,14 @@ describe.skipIf(!hasPython())("task evidence lifecycle", () => {
     ).toBe(0);
 
     const progress = fs.readFileSync(path.join(tmp, task, "progress.md"), "utf-8");
+    expect(progress).toContain("# 进度：Evidence task");
+    expect(progress).toContain("## 时间线");
+    expect(progress).toMatch(
+      /- \d{4}年\d{1,2}月\d{1,2}日 \d{2}:\d{2}:\d{2}（UTC[+-]\d{2}:\d{2}） \| conversation-a/,
+    );
     expect(progress).toContain("conversation-a | note | first step");
     expect(progress).toContain("conversation-b | note | second step");
+    expect(progress).not.toMatch(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/);
   });
 
   it("records passed and failed command receipts while preserving exit codes", () => {
@@ -114,11 +125,21 @@ describe.skipIf(!hasPython())("task evidence lifecycle", () => {
       .readFileSync(path.join(tmp, task, "receipts.jsonl"), "utf-8")
       .trim()
       .split("\n")
-      .map((line) => JSON.parse(line) as { status: string; exit_code: number });
+      .map(
+        (line) =>
+          JSON.parse(line) as {
+            timestamp: string;
+            status: string;
+            exit_code: number;
+          },
+      );
     expect(receipts).toMatchObject([
       { status: "passed", exit_code: 0 },
       { status: "failed", exit_code: 7 },
     ]);
+    expect(receipts[0]?.timestamp).toMatch(
+      /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+00:00$/,
+    );
   });
 
   it("requires approval for new tasks but keeps legacy tasks archivable", () => {

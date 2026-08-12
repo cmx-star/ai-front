@@ -29,6 +29,7 @@ import {
   checkAgentTemplate,
   configYamlTemplate,
 } from "../../src/templates/trellis/index.js";
+import { agentsMdContent } from "../../src/templates/markdown/index.js";
 
 // =============================================================================
 // Template Constants — module-level string exports
@@ -129,6 +130,13 @@ describe("trellis template constants", () => {
 
   it("workflowMdTemplate is markdown", () => {
     expect(workflowMdTemplate).toContain("#");
+  });
+
+  it("AGENTS.md requires Chinese-first human-readable task records", () => {
+    expect(agentsMdContent).toContain("## 文档与留痕语言");
+    expect(agentsMdContent).toContain("面向人的 Markdown 文档和任务留痕默认使用中文");
+    expect(agentsMdContent).toContain("机器可解析字段继续使用");
+    expect(agentsMdContent).toContain("ISO 8601");
   });
 
   it("marketplace native workflow mirror matches the bundled workflow", () => {

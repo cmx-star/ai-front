@@ -201,27 +201,27 @@ def _parse_meta_pairs(pairs: list[str] | None) -> dict[str, str] | None:
 
 def _default_prd_content(title: str, description: str | None = None) -> str:
     """Return the default PRD skeleton created with every task."""
-    goal = (description or "").strip() or "TBD."
-    heading = title.strip() or "Untitled task"
+    goal = (description or "").strip() or "待补充。"
+    heading = title.strip() or "未命名任务"
     return f"""# {heading}
 
-## Goal
+## 目标
 
 {goal}
 
-## Requirements
+## 需求
 
-- TBD
+- 待补充
 
-## Acceptance Criteria
+## 验收标准
 
-- [ ] TBD
+- [ ] 待补充
 
-## Notes
+## 备注
 
-- Keep `prd.md` focused on requirements, constraints, and acceptance criteria.
-- Lightweight tasks can remain PRD-only.
-- For complex tasks, add `design.md` for technical design and `implement.md` for execution planning before `task.py start`.
+- `prd.md` 只记录需求、约束和验收标准。
+- 轻量任务可以只保留 PRD。
+- 复杂任务在运行 `task.py start` 前，按需增加记录技术设计的 `design.md` 和记录实施计划的 `implement.md`。
 """
 
 

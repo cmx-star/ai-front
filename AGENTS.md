@@ -16,6 +16,16 @@ If you're using Codex or another agent-capable tool, additional project-scoped h
 - `.agents/skills/` — reusable Trellis skills
 - `.codex/agents/` — optional custom subagents
 
+## 文档与留痕语言
+
+- 面向人的 Markdown 文档和任务留痕默认使用中文，包括 `prd.md`、
+  `design.md`、`implement.md`、`progress.md`、research 和交接文档。
+- 只有用户明确要求，或外部规范、公共契约、上游模板要求英文时，才使用英文正文。
+- 命令、文件路径、代码标识、配置键、JSON/JSONL 字段名、枚举值和固定状态值
+  保留原始形式，不做翻译。
+- Markdown 中面向人的时间使用本地可读格式并标明 UTC 偏移；机器可解析字段继续使用
+  ISO 8601。
+
 Managed by Trellis. Edits outside this block are preserved; edits inside may be overwritten by a future `trellis update`.
 
 <!-- TRELLIS:END -->
