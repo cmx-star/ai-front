@@ -1,0 +1,4 @@
+interface:
+  display_name: "Flow 实施"
+  short_description: "实施一个范围清楚且可验证的编码切片"
+  default_prompt: "使用 $flow-build 实施这个范围明确的编码切片。"

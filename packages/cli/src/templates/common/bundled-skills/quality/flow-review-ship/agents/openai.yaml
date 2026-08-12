@@ -1,0 +1,4 @@
+interface:
+  display_name: "审查与交付"
+  short_description: "按任务、规范和证据分轴审查并准备交付"
+  default_prompt: "使用 $flow-review-ship 审查这项工作并准备安全交付。"

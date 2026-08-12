@@ -132,9 +132,11 @@ describe("kimi collectKimiTemplates", () => {
 
   it("writes workflow + bundled skills to the shared .agents/skills/ root", () => {
     const files = collectKimiTemplates();
-    expect(files.has(".agents/skills/trellis-check/SKILL.md")).toBe(true);
-    expect(files.has(".agents/skills/trellis-before-dev/SKILL.md")).toBe(true);
-    expect(files.has(".agents/skills/trellis-meta/SKILL.md")).toBe(true);
+    expect(files.has(".agents/skills/flow-verify/SKILL.md")).toBe(true);
+    expect(files.has(".agents/skills/flow-build/SKILL.md")).toBe(true);
+    expect(files.has(".agents/skills/trellis-session-insight/SKILL.md")).toBe(
+      true,
+    );
     // Command-as-skill files stay Kimi-private (Codex owns the shared
     // trellis-start/continue/finish-work fallback copies).
     expect(files.has(".agents/skills/trellis-start/SKILL.md")).toBe(false);

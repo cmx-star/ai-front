@@ -1,0 +1,4 @@
+interface:
+  display_name: "可移植交互输出"
+  short_description: "优先用 Markdown 和对话呈现计划、问题与状态"
+  default_prompt: "使用 $portable-interaction-output 为当前平台选择可兼容的计划、问题和状态展示方式。"

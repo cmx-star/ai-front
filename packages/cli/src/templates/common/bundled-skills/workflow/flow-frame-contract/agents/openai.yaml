@@ -1,0 +1,4 @@
+interface:
+  display_name: "明确任务约定"
+  short_description: "澄清目标、边界、关键决定和验收条件"
+  default_prompt: "使用 $flow-frame-contract 澄清这项工作的目标、边界和验收条件。"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Flow 验证"
+  short_description: "用当前有效证据验证完成、修复和可用声明"
+  default_prompt: "使用 $flow-verify 验证这项工作是否满足完成条件。"

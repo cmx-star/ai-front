@@ -47,13 +47,9 @@ describe("trae shared skills (from common source)", () => {
     expect(bundled.length).toBeGreaterThan(0);
   });
 
-  it("resolves auto-triggered skills (resolveSkills) for trae context", () => {
+  it("does not resolve removed legacy single-file skills", () => {
     const skills = resolveSkills(AI_TOOLS.trae.templateContext);
-    expect(skills.length).toBeGreaterThan(0);
-    for (const skill of skills) {
-      expect(skill.content).toContain("description:");
-      expect(skill.content).toContain(`name: ${skill.name}`);
-    }
+    expect(skills).toEqual([]);
   });
 });
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "本地证据 Flow"
+  short_description: "把显式 Flow 请求路由到正确的证据阶段"
+  default_prompt: "使用 $local-evidence-flow 把这项软件工作路由到正确阶段。"

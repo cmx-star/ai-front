@@ -686,8 +686,9 @@ code every session.
 - **\`<workflow-state>\` tag** is auto-injected with every user message,
   carrying the current task + phase hint.
 - **\`/trellis:continue\`** loads the Phase Index, reads \`prd.md\` + recent
-  activity, and routes to the right skill (\`trellis-brainstorm\` for planning,
-  \`trellis-implement\` for coding, \`trellis-check\` for verification).
+  activity, and routes to the shared workflow skills (\`flow-frame-contract\`
+  for planning, \`flow-build\` for inline implementation) or to the
+  \`trellis-implement\` / \`trellis-check\` agents when agent dispatch is enabled.
 - **\`trellis-implement\` sub-agent** is spawned when code needs to be written.
   The platform hook reads \`{TASK_DIR}/implement.jsonl\` and auto-injects those
   spec files + \`prd.md\` into the sub-agent's prompt so it codes per project

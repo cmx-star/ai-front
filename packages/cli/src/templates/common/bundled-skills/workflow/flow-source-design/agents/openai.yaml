@@ -1,0 +1,4 @@
+interface:
+  display_name: "技术方案设计"
+  short_description: "依据项目和权威文档设计模块与公共接口"
+  default_prompt: "使用 $flow-source-design 设计这项工作的模块边界、公共接口和验证方式。"

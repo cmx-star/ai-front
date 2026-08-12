@@ -279,7 +279,7 @@ describe("update() integration", () => {
       fs.existsSync(projectFile(".zcode/skills/trellis-start/SKILL.md")),
     ).toBe(false);
     expect(
-      fs.existsSync(projectFile(".zcode/skills/trellis-check/SKILL.md")),
+      fs.existsSync(projectFile(".zcode/skills/flow-verify/SKILL.md")),
     ).toBe(true);
     expect(
       fs.existsSync(projectFile(".zcode/agents/trellis-research.md")),
@@ -301,7 +301,7 @@ describe("update() integration", () => {
       fs.existsSync(projectFile(".zcode/skills/trellis-start/SKILL.md")),
     ).toBe(false);
     expect(
-      fs.existsSync(projectFile(".zcode/skills/trellis-check/SKILL.md")),
+      fs.existsSync(projectFile(".zcode/skills/flow-verify/SKILL.md")),
     ).toBe(true);
     expect(
       fs.existsSync(projectFile(".zcode/agents/trellis-research.md")),
@@ -326,11 +326,12 @@ describe("update() integration", () => {
     // `.agents/skills/` now holds the correct, neutral, current-version
     // content (written by both Codex and current Pi in current code).
     const neutralContent = readProjectFile(
-      ".agents/skills/trellis-update-spec/SKILL.md",
+      ".agents/skills/flow-build/SKILL.md",
     );
 
-    // Fabricate the pre-fix `.pi/skills/` leftover with Pi-flavored bytes
-    // (old pi.ts used resolveSkills(ctx), not resolveSkillsNeutral(ctx)).
+    // Fabricate the pre-fix `.pi/skills/` leftover. Current bundled skills
+    // are platform-neutral by design, so make one legacy file explicitly
+    // stale to preserve the ownership/overwrite conflict this test covers.
     const piCtx = AI_TOOLS.pi.templateContext;
     const legacyPiSkillFiles = collectSkillTemplates(
       ".pi/skills",
@@ -338,13 +339,12 @@ describe("update() integration", () => {
       resolveBundledSkills(piCtx),
     );
 
-    const legacyContent = legacyPiSkillFiles.get(
-      ".pi/skills/trellis-update-spec/SKILL.md",
-    );
-    expect(legacyContent).toBeDefined();
-    // Sanity: the Pi-flavored bytes actually differ from the shared neutral
-    // bytes already on disk (otherwise this test wouldn't be exercising the
-    // reported bug at all).
+    const legacyPath = ".pi/skills/flow-build/SKILL.md";
+    const currentLegacyContent = legacyPiSkillFiles.get(legacyPath);
+    expect(currentLegacyContent).toBeDefined();
+    const legacyContent = `${currentLegacyContent}\n<!-- legacy Pi rendering -->\n`;
+    legacyPiSkillFiles.set(legacyPath, legacyContent);
+    // Sanity: the stale legacy bytes differ from the current shared bytes.
     expect(legacyContent).not.toBe(neutralContent);
 
     const hashes = readHashesV2(hashFilePath());
@@ -354,11 +354,11 @@ describe("update() integration", () => {
     }
     writeHashesV2(hashFilePath(), hashes);
 
-    expect(fs.existsSync(projectFile(".pi/skills/trellis-update-spec"))).toBe(
+    expect(fs.existsSync(projectFile(".pi/skills/flow-build"))).toBe(
       true,
     );
     expect(
-      fs.existsSync(projectFile(".agents/skills/trellis-update-spec")),
+      fs.existsSync(projectFile(".agents/skills/flow-build")),
     ).toBe(true);
 
     // Build the current-version templates map for `.agents/skills/` the way
@@ -404,7 +404,7 @@ describe("update() integration", () => {
     // `.agents/skills/` must end up with the correct, current, neutral
     // content — not the stale Pi-flavored bytes from the deleted legacy dir.
     expect(
-      readProjectFile(".agents/skills/trellis-update-spec/SKILL.md"),
+      readProjectFile(".agents/skills/flow-build/SKILL.md"),
     ).toBe(neutralContent);
   });
 

@@ -51,12 +51,11 @@ import {
 const BUNDLED_SKILL_NAMES = getBundledSkillTemplates().map(
   (skill) => skill.name,
 );
-const BUNDLED_SKILL_NAME = "trellis-meta";
+const BUNDLED_SKILL_NAME = "trellis-session-insight";
 const BUNDLED_REFERENCE = path.join(
   BUNDLED_SKILL_NAME,
   "references",
-  "local-architecture",
-  "overview.md",
+  "triggering-patterns.md",
 );
 const SPEC_BOOTSTRAP_REFERENCE = path.join(
   "trellis-spec-bootstrap",
@@ -790,7 +789,7 @@ describe("configurePlatform", () => {
 
     expect(
       fs.existsSync(
-        path.join(tmpDir, ".grok", "skills", "trellis-check", "SKILL.md"),
+        path.join(tmpDir, ".grok", "skills", "flow-verify", "SKILL.md"),
       ),
     ).toBe(true);
     expect(
@@ -835,7 +834,7 @@ describe("configurePlatform", () => {
 
     expect(
       fs.existsSync(
-        path.join(tmpDir, ".snow", "skills", "trellis-check", "SKILL.md"),
+        path.join(tmpDir, ".snow", "skills", "flow-verify", "SKILL.md"),
       ),
     ).toBe(true);
     // hasHooks=true → trellis-start is filtered out (session inject replaces it)
@@ -1034,12 +1033,13 @@ describe("configurePlatform", () => {
   it("configurePlatform('zcode') writes only .zcode-owned skills", async () => {
     await configurePlatform("zcode", tmpDir);
 
-    const expectedPrivateSkills = resolveSkills(AI_TOOLS.zcode.templateContext);
-    const expectedCheck = expectedPrivateSkills.find(
-      (skill) => skill.name === "trellis-check",
+    const expectedVerify = resolveBundledSkills(
+      AI_TOOLS.zcode.templateContext,
+    ).find(
+      (file) => file.relativePath === "flow-verify/SKILL.md",
     );
-    if (!expectedCheck) {
-      throw new Error("Expected ZCode private skills to include trellis-check");
+    if (!expectedVerify) {
+      throw new Error("Expected ZCode private skills to include flow-verify");
     }
 
     expect(
@@ -1082,15 +1082,15 @@ describe("configurePlatform", () => {
     ).toBe(false);
     expect(
       fs.existsSync(
-        path.join(tmpDir, ".zcode", "skills", "trellis-check", "SKILL.md"),
+        path.join(tmpDir, ".zcode", "skills", "flow-verify", "SKILL.md"),
       ),
     ).toBe(true);
     expect(
       fs.readFileSync(
-        path.join(tmpDir, ".zcode", "skills", "trellis-check", "SKILL.md"),
+        path.join(tmpDir, ".zcode", "skills", "flow-verify", "SKILL.md"),
         "utf-8",
       ),
-    ).toBe(replacePythonCommandLiterals(expectedCheck.content));
+    ).toBe(replacePythonCommandLiterals(expectedVerify.content));
     expect(
       fs.existsSync(
         path.join(tmpDir, ".zcode", "agents", "trellis-implement.md"),
@@ -1148,8 +1148,10 @@ describe("configurePlatform", () => {
     expect(templates?.has(".zcode/skills/trellis-finish-work/SKILL.md")).toBe(
       false,
     );
-    expect(templates?.has(".zcode/skills/trellis-check/SKILL.md")).toBe(true);
-    expect(templates?.has(".zcode/skills/trellis-meta/SKILL.md")).toBe(true);
+    expect(templates?.has(".zcode/skills/flow-verify/SKILL.md")).toBe(true);
+    expect(
+      templates?.has(".zcode/skills/trellis-session-insight/SKILL.md"),
+    ).toBe(true);
     expect(templates?.has(".zcode/agents/trellis-implement.md")).toBe(true);
     expect(templates?.has(".zcode/agents/trellis-check.md")).toBe(true);
     expect(templates?.has(".zcode/agents/trellis-research.md")).toBe(true);
@@ -1419,13 +1421,13 @@ describe("configurePlatform", () => {
       tmpDir,
       ".factory",
       "skills",
-      "trellis-check",
+      "flow-verify",
       "SKILL.md",
     );
     expect(fs.existsSync(skillPath)).toBe(true);
     const content = fs.readFileSync(skillPath, "utf-8");
     expect(content.startsWith("---\n")).toBe(true);
-    expect(content).toContain("name: trellis-check");
+    expect(content).toContain("name: flow-verify");
   });
 
   it("configurePlatform('pi') creates extension-backed Pi assets", async () => {
@@ -1445,7 +1447,7 @@ describe("configurePlatform", () => {
     ).toBe(true);
     expect(
       fs.existsSync(
-        path.join(tmpDir, ".agents", "skills", "trellis-check", "SKILL.md"),
+        path.join(tmpDir, ".agents", "skills", "flow-verify", "SKILL.md"),
       ),
     ).toBe(true);
     expect(
@@ -1556,11 +1558,11 @@ describe("configurePlatform", () => {
     expect(templates?.get(".pi/prompts/trellis-finish-work.md")).toBeDefined();
     expect(templates?.get(".pi/prompts/trellis-continue.md")).toBeDefined();
     expect(
-      templates?.get(".agents/skills/trellis-check/SKILL.md"),
+      templates?.get(".agents/skills/flow-verify/SKILL.md"),
     ).toBeDefined();
     expect(
       templates?.get(
-        ".agents/skills/trellis-meta/references/local-architecture/overview.md",
+        ".agents/skills/trellis-session-insight/references/triggering-patterns.md",
       ),
     ).toBeDefined();
     expect(

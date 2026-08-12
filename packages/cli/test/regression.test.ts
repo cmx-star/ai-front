@@ -6012,7 +6012,7 @@ print(len(entries))
     );
   });
 
-  it("[#292] workflow and brainstorm templates treat seed-only jsonl as not planning-ready", () => {
+  it("[#292] workflow and flow-frame-contract treat seed-only jsonl as not planning-ready", () => {
     const wf = templateWorkflowMd();
     expect(wf).not.toContain("seed-only manifests are tolerated by consumers");
     expect(wf).not.toContain(
@@ -6034,53 +6034,35 @@ print(len(entries))
       "src",
       "templates",
     );
-    const brainstormFiles = [
-      "common/skills/brainstorm.md",
-      "copilot/prompts/brainstorm.prompt.md",
-    ];
-
-    for (const relativePath of brainstormFiles) {
-      const content = fs.readFileSync(
-        path.join(templateRoot, relativePath),
-        "utf-8",
-      );
-      expect(content, relativePath).toContain(
-        "Sub-agent-dispatch tasks have real curated entries in both `implement.jsonl` and `check.jsonl`; seed-only manifests are not ready.",
-      );
-    }
+    const relativePath =
+      "common/bundled-skills/workflow/flow-frame-contract/SKILL.md";
+    const content = fs.readFileSync(path.join(templateRoot, relativePath), "utf-8");
+    expect(content).toContain("## Trellis 任务关卡");
+    expect(content).toContain(
+      "子代理分发任务必须在 `implement.jsonl` 和 `check.jsonl` 中各有至少一条真实整理的规格或研究条目；只有 `_example` 种子行不算就绪。",
+    );
   });
 
-  it("[#320] brainstorm templates require lossless PRD convergence before start", () => {
+  it("[#320] flow-frame-contract requires lossless PRD convergence before start", () => {
     const templateRoot = path.join(
       path.dirname(fileURLToPath(import.meta.url)),
       "..",
       "src",
       "templates",
     );
-    const brainstormFiles = [
-      "common/skills/brainstorm.md",
-      "copilot/prompts/brainstorm.prompt.md",
-    ];
-
-    for (const relativePath of brainstormFiles) {
-      const content = fs.readFileSync(
-        path.join(templateRoot, relativePath),
-        "utf-8",
-      );
-      expect(content, relativePath).toContain(
-        "Run the requirement convergence gate, then the PRD convergence pass.",
-      );
-      expect(content, relativePath).toContain("## PRD Convergence Pass");
-      expect(content, relativePath).toContain(
-        "Fold temporary brainstorm sections such as `What I already know`, `Assumptions`, and resolved `Open Questions`",
-      );
-      expect(content, relativePath).toContain(
-        "Preserve every file:line anchor, decision, constraint, requirement ID, and acceptance-criteria mapping.",
-      );
-      expect(content, relativePath).toContain(
-        "no unresolved temporary brainstorm sections, no duplicate facts across sections",
-      );
-    }
+    const relativePath =
+      "common/bundled-skills/workflow/flow-frame-contract/SKILL.md";
+    const content = fs.readFileSync(path.join(templateRoot, relativePath), "utf-8");
+    expect(content).toContain("## PRD 收敛检查");
+    expect(content).toContain(
+      "把 `What I already know`、`Assumptions`、已解决的 `Open Questions` 等临时讨论章节合并",
+    );
+    expect(content).toContain(
+      "保留所有 `file:line` 锚点、决定、约束、需求 ID 和验收映射。",
+    );
+    expect(content).toContain(
+      "没有未解决的临时章节、跨章节重复事实或丢失的依据",
+    );
   });
 
   it("[workflow-state-r3-no_task] template workflow.md [workflow-state:no_task] block is present and well-formed", () => {
@@ -6284,9 +6266,9 @@ print(len(entries))
     expect(output).not.toContain("Load the `trellis-before-dev` skill");
   });
 
-  it("[workflow-v2] --mode phase --platform kilo keeps trellis-before-dev routing (agent-less path)", () => {
+  it("[workflow-v2] --mode phase --platform kilo keeps flow-build routing (agent-less path)", () => {
     // Symmetric to the codex filter test: agent-less platforms MUST still
-    // see `trellis-before-dev` because they write code in the main session.
+    // see `flow-build` because they write code in the main session.
     writeTrellisScripts();
     writeProjectFile(path.join(".trellis", ".developer"), "name=test\n");
     writeProjectFile(
@@ -6305,7 +6287,7 @@ print(len(entries))
       { cwd: tmpDir, encoding: "utf-8" },
     );
 
-    expect(output).toContain("`trellis-before-dev`");
+    expect(output).toContain("`flow-build`");
     expect(output).not.toContain("Dispatch the `trellis-implement` sub-agent");
   });
 
@@ -6638,8 +6620,8 @@ print(len(entries))
     );
 
     // The [Kilo, Antigravity, Devin] inline block content surfaces:
-    // it tells the main session to load trellis-before-dev directly.
-    expect(output).toContain("trellis-before-dev");
+    // it tells the main session to load flow-build directly.
+    expect(output).toContain("flow-build");
     expect(output).toContain("Read `{TASK_DIR}/prd.md`");
     // The Codex sub-agent dispatch text must NOT surface in inline mode.
     expect(output).not.toMatch(/Active task: <task path>/);

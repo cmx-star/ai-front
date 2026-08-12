@@ -8,11 +8,11 @@
  *   common/
  *   ├── commands/        # Templates that stay as slash commands
  *   ├── skills/          # Single-file templates that become auto-triggered skills
- *   └── bundled-skills/  # Multi-file built-in skills with references/assets
+ *   └── bundled-skills/  # Categorized multi-file skills; the only source root
  */
 
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { dirname, join, relative, sep } from "node:path";
+import { basename, dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -58,6 +58,11 @@ let cachedCommands: CommonTemplate[] | undefined;
 let cachedSkills: CommonTemplate[] | undefined;
 let cachedBundledSkills: CommonBundledSkill[] | undefined;
 
+// These capabilities remain available in the Trellis source tree for users
+// who explicitly opt into them, but they are too specialized and too large to
+// install into every initialized project by default.
+const OPTIONAL_BUNDLED_SKILLS = new Set(["trellis-channel", "trellis-meta"]);
+
 /**
  * Get all command templates (stay as slash commands on all platforms).
  * Results are cached after first call.
@@ -82,26 +87,45 @@ export function getSkillTemplates(): CommonTemplate[] {
   return cachedSkills;
 }
 
-function listDirectories(dir: string): string[] {
-  try {
-    return readdirSync(join(__dirname, dir))
-      .filter((entry) => statSync(join(__dirname, dir, entry)).isDirectory())
-      .sort();
-  } catch {
-    return [];
-  }
-}
-
 function toPosixRelativePath(root: string, filePath: string): string {
   return relative(root, filePath).split(sep).join("/");
 }
 
-function listBundledSkillFiles(skillDir: string): CommonBundledSkillFile[] {
-  const root = join(__dirname, "bundled-skills", skillDir);
+function findBundledSkillDirectories(): string[] {
+  const root = join(__dirname, "bundled-skills");
+  const skillDirectories: string[] = [];
+
+  function walk(dir: string): void {
+    const entries = readdirSync(dir, { withFileTypes: true }).sort((a, b) =>
+      a.name.localeCompare(b.name),
+    );
+
+    if (entries.some((entry) => entry.isFile() && entry.name === "SKILL.md")) {
+      skillDirectories.push(dir);
+      return;
+    }
+
+    for (const entry of entries) {
+      if (entry.isDirectory()) {
+        walk(join(dir, entry.name));
+      }
+    }
+  }
+
+  try {
+    walk(root);
+  } catch {
+    return [];
+  }
+
+  return skillDirectories.sort();
+}
+
+function listBundledSkillFiles(root: string): CommonBundledSkillFile[] {
   const files: CommonBundledSkillFile[] = [];
 
   function walk(dir: string): void {
-    for (const entry of readdirSync(dir)) {
+    for (const entry of readdirSync(dir).sort()) {
       const fullPath = join(dir, entry);
       const stat = statSync(fullPath);
       if (stat.isDirectory()) {
@@ -126,9 +150,28 @@ function listBundledSkillFiles(skillDir: string): CommonBundledSkillFile[] {
  * lazy-loadable instead of being flattened into one oversized SKILL.md.
  */
 export function getBundledSkillTemplates(): CommonBundledSkill[] {
-  cachedBundledSkills ??= listDirectories("bundled-skills").map((name) => ({
-    name,
-    files: listBundledSkillFiles(name),
-  }));
+  if (!cachedBundledSkills) {
+    const allSkills = findBundledSkillDirectories()
+      .map((skillDir) => ({
+        name: basename(skillDir),
+        files: listBundledSkillFiles(skillDir),
+      }))
+      .filter((skill) => !OPTIONAL_BUNDLED_SKILLS.has(skill.name));
+    const seen = new Set<string>();
+
+    for (const skill of allSkills) {
+      if (seen.has(skill.name)) {
+        throw new Error(
+          `Duplicate bundled skill name "${skill.name}". Skill directory names ` +
+            "must remain globally unique across bundled-skills categories.",
+        );
+      }
+      seen.add(skill.name);
+    }
+
+    cachedBundledSkills = allSkills.sort((a, b) =>
+      a.name.localeCompare(b.name),
+    );
+  }
   return cachedBundledSkills;
 }

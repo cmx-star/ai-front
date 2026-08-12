@@ -1,0 +1,4 @@
+interface:
+  display_name: "拆分实施计划"
+  short_description: "把已明确工作拆成可独立验证的实施切片"
+  default_prompt: "使用 $flow-slice-plan 把这项工作拆成可独立实施和验证的切片。"

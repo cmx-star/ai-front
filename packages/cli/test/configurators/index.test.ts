@@ -373,10 +373,12 @@ describe("collectPlatformTemplates", () => {
     for (const [id, skillRoot] of Object.entries(SKILL_ROOTS)) {
       const result = collectPlatformTemplates(id as AITool);
       expect(result, `${id} should have template tracking`).toBeInstanceOf(Map);
-      expect(result?.has(`${skillRoot}/trellis-meta/SKILL.md`)).toBe(true);
+      expect(result?.has(`${skillRoot}/trellis-session-insight/SKILL.md`)).toBe(
+        true,
+      );
       expect(
         result?.has(
-          `${skillRoot}/trellis-meta/references/local-architecture/overview.md`,
+          `${skillRoot}/trellis-session-insight/references/triggering-patterns.md`,
         ),
       ).toBe(true);
       expect(result?.has(`${skillRoot}/trellis-spec-bootstrap/SKILL.md`)).toBe(
@@ -442,8 +444,8 @@ describe("collectPlatformTemplates", () => {
     expect(result?.has(".zcode/skills/trellis-finish-work/SKILL.md")).toBe(
       false,
     );
-    expect(result?.has(".zcode/skills/trellis-before-dev/SKILL.md")).toBe(true);
-    expect(result?.has(".zcode/skills/trellis-check/SKILL.md")).toBe(true);
+    expect(result?.has(".zcode/skills/flow-build/SKILL.md")).toBe(true);
+    expect(result?.has(".zcode/skills/flow-verify/SKILL.md")).toBe(true);
     expect(result?.has(".zcode/commands/trellis/start.md")).toBe(false);
     expect(result?.has(".zcode/agents/trellis-implement.md")).toBe(true);
     expect(result?.has(".zcode/agents/trellis-check.md")).toBe(true);
@@ -461,8 +463,8 @@ describe("collectPlatformTemplates", () => {
     expect(result?.has(".grok/commands/trellis-start.md")).toBe(true);
     expect(result?.has(".grok/commands/trellis-continue.md")).toBe(true);
     expect(result?.has(".grok/commands/trellis/start.md")).toBe(false);
-    expect(result?.has(".grok/skills/trellis-check/SKILL.md")).toBe(true);
-    expect(result?.has(".grok/skills/trellis-before-dev/SKILL.md")).toBe(true);
+    expect(result?.has(".grok/skills/flow-verify/SKILL.md")).toBe(true);
+    expect(result?.has(".grok/skills/flow-build/SKILL.md")).toBe(true);
     expect(result?.has(".grok/agents/trellis-implement.md")).toBe(true);
     expect(result?.has(".grok/agents/trellis-check.md")).toBe(true);
     expect(result?.has(".grok/agents/trellis-research.md")).toBe(true);
@@ -472,11 +474,11 @@ describe("collectPlatformTemplates", () => {
     const result = collectPlatformTemplates("kimi");
     expect(result).toBeInstanceOf(Map);
     // Shared neutral skills
-    expect(result?.has(".agents/skills/trellis-check/SKILL.md")).toBe(true);
-    expect(result?.has(".agents/skills/trellis-before-dev/SKILL.md")).toBe(
-      true,
-    );
-    expect(result?.has(".agents/skills/trellis-meta/SKILL.md")).toBe(true);
+    expect(result?.has(".agents/skills/flow-verify/SKILL.md")).toBe(true);
+    expect(result?.has(".agents/skills/flow-build/SKILL.md")).toBe(true);
+    expect(
+      result?.has(".agents/skills/trellis-session-insight/SKILL.md"),
+    ).toBe(true);
     // Kimi-private entry points + agent prompts
     expect(result?.has(".kimi-code/skills/trellis-start/SKILL.md")).toBe(true);
     expect(result?.has(".kimi-code/skills/trellis-continue/SKILL.md")).toBe(

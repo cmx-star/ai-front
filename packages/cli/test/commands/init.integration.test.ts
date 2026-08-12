@@ -118,7 +118,13 @@ describe("init() integration", () => {
     // Built-in multi-file skills are installed for default platforms.
     expect(
       fs.existsSync(
-        path.join(tmpDir, ".claude", "skills", "trellis-meta", "SKILL.md"),
+        path.join(
+          tmpDir,
+          ".claude",
+          "skills",
+          "trellis-session-insight",
+          "SKILL.md",
+        ),
       ),
     ).toBe(true);
     expect(
@@ -138,10 +144,9 @@ describe("init() integration", () => {
           tmpDir,
           ".cursor",
           "skills",
-          "trellis-meta",
+          "trellis-session-insight",
           "references",
-          "local-architecture",
-          "overview.md",
+          "triggering-patterns.md",
         ),
       ),
     ).toBe(true);
@@ -194,7 +199,13 @@ describe("init() integration", () => {
     expect(fs.existsSync(path.join(tmpDir, ".kimi-code"))).toBe(false);
     expect(
       fs.existsSync(
-        path.join(tmpDir, ".claude", "skills", "trellis-meta", "SKILL.md"),
+        path.join(
+          tmpDir,
+          ".claude",
+          "skills",
+          "trellis-session-insight",
+          "SKILL.md",
+        ),
       ),
     ).toBe(true);
   });
@@ -248,7 +259,13 @@ describe("init() integration", () => {
     ).toBe(true);
     expect(
       fs.existsSync(
-        path.join(tmpDir, ".agents", "skills", "trellis-meta", "SKILL.md"),
+        path.join(
+          tmpDir,
+          ".agents",
+          "skills",
+          "trellis-session-insight",
+          "SKILL.md",
+        ),
       ),
     ).toBe(true);
     expect(
@@ -257,16 +274,48 @@ describe("init() integration", () => {
           tmpDir,
           ".agents",
           "skills",
-          "trellis-meta",
-          "references",
-          "local-architecture",
-          "overview.md",
+          "portable-interaction-output",
+          "SKILL.md",
         ),
       ),
     ).toBe(true);
     expect(
       fs.existsSync(
-        path.join(tmpDir, ".codex", "skills", "trellis-meta", "SKILL.md"),
+        path.join(tmpDir, ".agents", "skills", "direct-workflow", "SKILL.md"),
+      ),
+    ).toBe(true);
+    expect(
+      fs.existsSync(
+        path.join(
+          tmpDir,
+          ".agents",
+          "skills",
+          "vue-best-practices",
+          "SKILL.md",
+        ),
+      ),
+    ).toBe(false);
+    expect(
+      fs.existsSync(
+        path.join(
+          tmpDir,
+          ".agents",
+          "skills",
+          "trellis-session-insight",
+          "references",
+          "triggering-patterns.md",
+        ),
+      ),
+    ).toBe(true);
+    expect(
+      fs.existsSync(
+        path.join(
+          tmpDir,
+          ".codex",
+          "skills",
+          "trellis-session-insight",
+          "SKILL.md",
+        ),
       ),
     ).toBe(false);
     expect(fs.existsSync(path.join(tmpDir, ".codex", "config.toml"))).toBe(
@@ -297,9 +346,24 @@ describe("init() integration", () => {
     };
     const hashes = hashesFile.hashes ?? {};
     const trackedPaths = Object.keys(hashes).map((p) => p.replace(/\\/g, "/"));
-    expect(trackedPaths).toContain(".agents/skills/trellis-meta/SKILL.md");
     expect(trackedPaths).toContain(
-      ".agents/skills/trellis-meta/references/local-architecture/overview.md",
+      ".agents/skills/trellis-session-insight/SKILL.md",
+    );
+    expect(trackedPaths).toContain(
+      ".agents/skills/portable-interaction-output/SKILL.md",
+    );
+    expect(trackedPaths).toContain(".agents/skills/direct-workflow/SKILL.md");
+    expect(
+      trackedPaths.some(
+        (trackedPath) =>
+          trackedPath.startsWith(".agents/skills/vue-") ||
+          trackedPath.startsWith(
+            ".agents/skills/create-adaptable-composable/",
+          ),
+      ),
+    ).toBe(false);
+    expect(trackedPaths).toContain(
+      ".agents/skills/trellis-session-insight/references/triggering-patterns.md",
     );
     expect(trackedPaths).toContain(
       ".agents/skills/trellis-spec-bootstrap/SKILL.md",
@@ -331,7 +395,7 @@ describe("init() integration", () => {
     ).toBe(true);
     expect(
       fs.existsSync(
-        path.join(tmpDir, ".kiro", "skills", "trellis-check", "SKILL.md"),
+        path.join(tmpDir, ".kiro", "skills", "flow-verify", "SKILL.md"),
       ),
     ).toBe(true);
     expect(fs.existsSync(path.join(tmpDir, ".claude"))).toBe(false);
@@ -389,7 +453,7 @@ describe("init() integration", () => {
     ).toBe(true);
     expect(
       fs.existsSync(
-        path.join(tmpDir, ".qoder", "skills", "trellis-brainstorm", "SKILL.md"),
+        path.join(tmpDir, ".qoder", "skills", "flow-frame-contract", "SKILL.md"),
       ),
     ).toBe(true);
     expect(fs.existsSync(path.join(tmpDir, ".claude"))).toBe(false);
@@ -538,7 +602,7 @@ describe("init() integration", () => {
     // Skills (trellis- prefix)
     expect(
       fs.existsSync(
-        path.join(tmpDir, ".factory", "skills", "trellis-check", "SKILL.md"),
+        path.join(tmpDir, ".factory", "skills", "flow-verify", "SKILL.md"),
       ),
     ).toBe(true);
     expect(fs.existsSync(path.join(tmpDir, ".claude"))).toBe(false);
@@ -562,7 +626,7 @@ describe("init() integration", () => {
     ).toBe(true);
     expect(
       fs.existsSync(
-        path.join(tmpDir, ".agents", "skills", "trellis-check", "SKILL.md"),
+        path.join(tmpDir, ".agents", "skills", "flow-verify", "SKILL.md"),
       ),
     ).toBe(true);
     expect(
@@ -603,12 +667,18 @@ describe("init() integration", () => {
     // Shared workflow + bundled skills → .agents/skills/
     expect(
       fs.existsSync(
-        path.join(tmpDir, ".agents", "skills", "trellis-check", "SKILL.md"),
+        path.join(tmpDir, ".agents", "skills", "flow-verify", "SKILL.md"),
       ),
     ).toBe(true);
     expect(
       fs.existsSync(
-        path.join(tmpDir, ".agents", "skills", "trellis-meta", "SKILL.md"),
+        path.join(
+          tmpDir,
+          ".agents",
+          "skills",
+          "trellis-session-insight",
+          "SKILL.md",
+        ),
       ),
     ).toBe(true);
 
@@ -788,7 +858,7 @@ describe("init() integration", () => {
     ).toBe(false);
     expect(
       fs.existsSync(
-        path.join(tmpDir, ".zcode", "skills", "trellis-check", "SKILL.md"),
+        path.join(tmpDir, ".zcode", "skills", "flow-verify", "SKILL.md"),
       ),
     ).toBe(true);
     expect(
@@ -1540,7 +1610,13 @@ describe("init() integration", () => {
     await init({ yes: true, codex: true, user: "alice" });
     expect(
       fs.existsSync(
-        path.join(tmpDir, ".claude", "skills", "trellis-meta", "SKILL.md"),
+        path.join(
+          tmpDir,
+          ".claude",
+          "skills",
+          "trellis-session-insight",
+          "SKILL.md",
+        ),
       ),
     ).toBe(false);
 
@@ -1548,7 +1624,13 @@ describe("init() integration", () => {
 
     expect(
       fs.existsSync(
-        path.join(tmpDir, ".claude", "skills", "trellis-meta", "SKILL.md"),
+        path.join(
+          tmpDir,
+          ".claude",
+          "skills",
+          "trellis-session-insight",
+          "SKILL.md",
+        ),
       ),
     ).toBe(true);
     expect(fs.readFileSync(nativeSettingsPath, "utf-8")).toBe(

@@ -616,7 +616,7 @@ while the published npm tarball still lacks the files.
 pnpm --filter @mindfoldhq/trellis build
 
 cd packages/cli
-npm pack --dry-run --json | grep 'dist/templates/common/bundled-skills/<skill>/SKILL.md'
+npm pack --dry-run --json | grep 'dist/templates/common/bundled-skills/.*/<skill>/SKILL.md'
 cd ../..
 
 tmpdir=$(mktemp -d /tmp/trellis-built-bin-smoke-XXXXXX)

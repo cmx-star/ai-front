@@ -1,0 +1,4 @@
+interface:
+  display_name: "直接工作流"
+  short_description: "执行非 Flow 模式下的日常开发任务"
+  default_prompt: "使用 $direct-workflow 调研、实施并验证这个直接模式任务。"
