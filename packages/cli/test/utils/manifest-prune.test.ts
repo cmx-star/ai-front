@@ -143,6 +143,22 @@ describe("pruneOrphanManifestKeys", () => {
     expect(loadHashes(tmpDir)).toHaveProperty(".codex/sessions/user.jsonl");
   });
 
+  it("temporarily preserves paths needed by a later cleanup phase", () => {
+    const retiredPath = ".agents/skills/flow-build/SKILL.md";
+    const hashes = { [retiredPath]: "managed-hash" };
+    saveHashes(tmpDir, hashes);
+
+    const { pruned, hashes: kept } = pruneOrphanManifestKeys(
+      tmpDir,
+      [],
+      hashes,
+      { preservePaths: new Set([retiredPath]) },
+    );
+
+    expect(pruned).toEqual([]);
+    expect(kept).toHaveProperty(retiredPath);
+  });
+
   it("does NOT rewrite disk when nothing was pruned", () => {
     const hashes = { ".trellis/workflow.md": "h1" };
     saveHashes(tmpDir, hashes);

@@ -132,8 +132,8 @@ describe("kimi collectKimiTemplates", () => {
 
   it("writes workflow + bundled skills to the shared .agents/skills/ root", () => {
     const files = collectKimiTemplates();
-    expect(files.has(".agents/skills/flow-verify/SKILL.md")).toBe(true);
-    expect(files.has(".agents/skills/flow-build/SKILL.md")).toBe(true);
+    expect(files.has(".agents/skills/local-evidence-flow/SKILL.md")).toBe(true);
+    expect(files.has(".agents/skills/direct-workflow/SKILL.md")).toBe(true);
     expect(files.has(".agents/skills/trellis-session-insight/SKILL.md")).toBe(
       true,
     );

@@ -56,6 +56,7 @@ import {
   ALL_MANAGED_DIRS,
   getConfiguredPlatforms,
   collectPlatformTemplates,
+  getPlatformManagedPaths,
   isManagedPath,
   isManagedRootDir,
 } from "../configurators/index.js";
@@ -310,6 +311,114 @@ interface SafeFileDeleteClassified {
     | "skip-modified"
     | "skip-protected"
     | "skip-update-skip";
+}
+
+const RETIRED_DEFAULT_SKILLS = new Set([
+  "company-git-workflow",
+  "flow-build",
+  "flow-diagnose",
+  "flow-frame-contract",
+  "flow-review-ship",
+  "flow-slice-plan",
+  "flow-source-design",
+  "flow-verify",
+  "frontend-product-variants",
+  "planning-with-files",
+  "vue2-legacy-maintenance",
+]);
+
+interface RetiredSkillFile {
+  relativePath: string;
+  action: "delete" | "preserve-modified" | "remove-missing";
+}
+
+/**
+ * Find obsolete skill files using the project's own template manifest as the
+ * ownership proof. The path must be under a configured platform's managed
+ * roots and contain an exact retired skill directory segment.
+ */
+function collectRetiredSkillFiles(
+  cwd: string,
+  configuredPlatforms: readonly AITool[],
+  hashes: TemplateHashes,
+): RetiredSkillFile[] {
+  const managedRoots = new Set(
+    configuredPlatforms.flatMap((platform) =>
+      getPlatformManagedPaths(platform).map(toPosix),
+    ),
+  );
+  const results: RetiredSkillFile[] = [];
+
+  for (const [rawPath, storedHash] of Object.entries(hashes)) {
+    const relativePath = toPosix(rawPath);
+    const isManaged = [...managedRoots].some(
+      (root) => relativePath === root || relativePath.startsWith(`${root}/`),
+    );
+    if (!isManaged) continue;
+    if (!relativePath.split("/").some((part) => RETIRED_DEFAULT_SKILLS.has(part))) {
+      continue;
+    }
+
+    const fullPath = path.join(cwd, ...relativePath.split("/"));
+    if (!fs.existsSync(fullPath)) {
+      results.push({ relativePath, action: "remove-missing" });
+      continue;
+    }
+
+    try {
+      const content = fs.readFileSync(fullPath, "utf-8");
+      results.push({
+        relativePath,
+        action:
+          computeHash(content) === storedHash ? "delete" : "preserve-modified",
+      });
+    } catch {
+      results.push({ relativePath, action: "preserve-modified" });
+    }
+  }
+
+  return results.sort((a, b) => a.relativePath.localeCompare(b.relativePath));
+}
+
+function printRetiredSkillSummary(files: RetiredSkillFile[]): void {
+  if (files.length === 0) return;
+  console.log(chalk.cyan("  Retired bundled skill cleanup:"));
+  for (const file of files) {
+    if (file.action === "delete") {
+      console.log(chalk.green(`    ✕ ${file.relativePath}`));
+    } else if (file.action === "preserve-modified") {
+      console.log(chalk.yellow(`    ? ${file.relativePath} (modified, preserved)`));
+    }
+  }
+  console.log("");
+}
+
+function executeRetiredSkillCleanup(
+  cwd: string,
+  files: RetiredSkillFile[],
+): number {
+  let deleted = 0;
+  const retiredPaths = new Set(files.map((file) => file.relativePath));
+
+  for (const file of files) {
+    if (file.action === "delete") {
+      try {
+        fs.unlinkSync(path.join(cwd, ...file.relativePath.split("/")));
+        cleanupEmptyDirs(cwd, path.dirname(file.relativePath));
+        deleted++;
+      } catch {
+        // The file may have disappeared after classification.
+      }
+    }
+  }
+
+  const remainingHashes = Object.fromEntries(
+    Object.entries(loadHashes(cwd)).filter(
+      ([relativePath]) => !retiredPaths.has(toPosix(relativePath)),
+    ),
+  );
+  saveHashes(cwd, remainingHashes);
+  return deleted;
 }
 
 /**
@@ -2160,6 +2269,15 @@ export async function update(options: UpdateOptions): Promise<void> {
   // Load template hashes for modification detection
   let hashes = loadHashes(cwd);
   const isFirstHashTracking = Object.keys(hashes).length === 0;
+  const configuredPlatforms = new Set<AITool>(getConfiguredPlatforms(cwd));
+  const retiredSkillFiles = collectRetiredSkillFiles(
+    cwd,
+    [...configuredPlatforms],
+    hashes,
+  );
+  const retiredSkillPaths = new Set(
+    retiredSkillFiles.map((file) => file.relativePath),
+  );
 
   // Handle unknown version - skip regular migrations but safe-file-delete still runs
   const isUnknownVersion = projectVersion === "unknown";
@@ -2195,12 +2313,12 @@ export async function update(options: UpdateOptions): Promise<void> {
   // Include codex in known-platforms when codexUpgradeNeeded so legacy Codex
   // markers under .agents/skills/ survive into the upgrade flow.
   {
-    const configuredPlatforms = new Set<AITool>(getConfiguredPlatforms(cwd));
     if (codexUpgradeNeeded) configuredPlatforms.add("codex");
     const prune = pruneOrphanManifestKeys(
       cwd,
       [...configuredPlatforms],
       hashes,
+      { preservePaths: retiredSkillPaths },
     );
     if (prune.pruned.length > 0) {
       console.log(
@@ -2373,6 +2491,7 @@ export async function update(options: UpdateOptions): Promise<void> {
   if (safeFileDeletes.length > 0) {
     printSafeFileDeleteSummary(safeFileDeletes);
   }
+  printRetiredSkillSummary(retiredSkillFiles);
 
   // Analyze changes (pass hashes for modification detection)
   const changes = analyzeChanges(cwd, hashes, templates);
@@ -2424,7 +2543,8 @@ export async function update(options: UpdateOptions): Promise<void> {
     changes.autoUpdateFiles.length === 0 &&
     changes.changedFiles.length === 0 &&
     !hasPendingMigrations &&
-    !hasSafeDeletes
+    !hasSafeDeletes &&
+    retiredSkillFiles.length === 0
   ) {
     if (!options.dryRun && missingManagedFileHashes.size > 0) {
       updateHashes(cwd, missingManagedFileHashes);
@@ -2594,6 +2714,16 @@ export async function update(options: UpdateOptions): Promise<void> {
     }
   }
 
+  const retiredSkillDeleted = executeRetiredSkillCleanup(
+    cwd,
+    retiredSkillFiles,
+  );
+  if (retiredSkillDeleted > 0) {
+    console.log(
+      chalk.cyan(`\nCleaned up ${retiredSkillDeleted} retired skill file(s)`),
+    );
+  }
+
   // Track results
   let added = 0;
   let autoUpdated = 0;
@@ -2736,6 +2866,9 @@ export async function update(options: UpdateOptions): Promise<void> {
   }
   if (safeDeleted > 0) {
     console.log(`  Cleaned up: ${safeDeleted} deprecated file(s)`);
+  }
+  if (retiredSkillDeleted > 0) {
+    console.log(`  Retired skills: ${retiredSkillDeleted} file(s)`);
   }
   if (configSectionsAppended > 0) {
     console.log(`  Config sections added: ${configSectionsAppended}`);

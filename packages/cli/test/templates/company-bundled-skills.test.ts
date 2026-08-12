@@ -24,19 +24,10 @@ const COMPANY_SKILLS = {
     ...DEFAULT_TRELLIS_SKILLS,
     "update-context",
   ],
-  frontend: ["frontend-product-variants", "vue2-legacy-maintenance"],
-  quality: ["flow-review-ship", "flow-verify"],
-  rules: ["company-git-workflow"],
-  workflow: [
-    "direct-workflow",
-    "flow-build",
-    "flow-diagnose",
-    "flow-frame-contract",
-    "flow-slice-plan",
-    "flow-source-design",
-    "local-evidence-flow",
-    "planning-with-files",
-  ],
+  frontend: [],
+  quality: [],
+  rules: [],
+  workflow: ["direct-workflow", "local-evidence-flow"],
 } as const;
 
 const ALL_SKILLS = Object.values(COMPANY_SKILLS).flat().sort();
@@ -159,8 +150,10 @@ describe("company bundled skills", () => {
       (file) => file.relativePath,
     );
 
-    expect(files).toContain("planning-with-files/scripts/init-session.sh");
-    expect(files).toContain("planning-with-files/templates/plan.md");
+    expect(files).toContain("local-evidence-flow/references/frame.md");
+    expect(files).toContain("local-evidence-flow/references/build.md");
+    expect(files).toContain("local-evidence-flow/references/verify.md");
+    expect(files).not.toContain("planning-with-files/SKILL.md");
     expect(files.some((file) => file.endsWith(".DS_Store"))).toBe(false);
   });
 });

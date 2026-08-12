@@ -58,12 +58,13 @@ update` cannot disagree about it. Copy `configurators/cursor.ts` (30 lines) or
 `configurators/antigravity.ts` (15 lines) as the shape.
 
 Only three platforms spell both fields, each for a named residual: claude-code
-(the `--with-statusline` flag), codex (an intentionally empty `.codex/skills/`),
-zcode (a stderr notice). A residual is work that survives *after* the shared
-writer and cannot be a path→content pair; it never adds a file. If your
-platform seems to need one, read `configurator-shared.md` → "Template maps"
-first — the parity oracle in `test/configurators/platforms.test.ts` will fail
-the build if it is really just an extra write.
+(the `--with-statusline` flag), codex (safe cleanup of a legacy empty
+`.codex/skills/`), zcode (a stderr notice). A residual is work that survives
+*after* the shared writer and cannot be a path→content pair; it never adds a
+file. If your platform seems to need one, read `configurator-shared.md` →
+"Template maps" first — the parity oracle in
+`test/configurators/platforms.test.ts` will fail the build if it is really just
+an extra write.
 
 ### Step 4: Templates
 

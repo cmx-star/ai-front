@@ -2274,6 +2274,15 @@ describe("regression: current-task path normalization", () => {
     fs.writeFileSync(path.join(activeTaskDir, "prd.md"), "# PRD\n", "utf-8");
 
     execSync(
+      `${pythonCmd} ${JSON.stringify(taskScriptPath)} review ${JSON.stringify(taskDirName)} --decision approved --summary ${JSON.stringify("Approved for archive collision fixture")}`,
+      {
+        cwd: tmpDir,
+        encoding: "utf-8",
+        env,
+      },
+    );
+
+    execSync(
       `${pythonCmd} ${JSON.stringify(taskScriptPath)} archive ${JSON.stringify(taskDirName)} --no-commit`,
       {
         cwd: tmpDir,
@@ -6012,7 +6021,7 @@ print(len(entries))
     );
   });
 
-  it("[#292] workflow and flow-frame-contract treat seed-only jsonl as not planning-ready", () => {
+  it("[#292] workflow and local-evidence-flow frame reference treat seed-only jsonl as not planning-ready", () => {
     const wf = templateWorkflowMd();
     expect(wf).not.toContain("seed-only manifests are tolerated by consumers");
     expect(wf).not.toContain(
@@ -6035,7 +6044,7 @@ print(len(entries))
       "templates",
     );
     const relativePath =
-      "common/bundled-skills/workflow/flow-frame-contract/SKILL.md";
+      "common/bundled-skills/workflow/local-evidence-flow/references/frame.md";
     const content = fs.readFileSync(path.join(templateRoot, relativePath), "utf-8");
     expect(content).toContain("## Trellis 任务关卡");
     expect(content).toContain(
@@ -6043,7 +6052,7 @@ print(len(entries))
     );
   });
 
-  it("[#320] flow-frame-contract requires lossless PRD convergence before start", () => {
+  it("[#320] local-evidence-flow frame reference requires lossless PRD convergence before start", () => {
     const templateRoot = path.join(
       path.dirname(fileURLToPath(import.meta.url)),
       "..",
@@ -6051,7 +6060,7 @@ print(len(entries))
       "templates",
     );
     const relativePath =
-      "common/bundled-skills/workflow/flow-frame-contract/SKILL.md";
+      "common/bundled-skills/workflow/local-evidence-flow/references/frame.md";
     const content = fs.readFileSync(path.join(templateRoot, relativePath), "utf-8");
     expect(content).toContain("## PRD 收敛检查");
     expect(content).toContain(
@@ -6266,9 +6275,9 @@ print(len(entries))
     expect(output).not.toContain("Load the `trellis-before-dev` skill");
   });
 
-  it("[workflow-v2] --mode phase --platform kilo keeps flow-build routing (agent-less path)", () => {
+  it("[workflow-v2] --mode phase --platform kilo keeps local build routing (agent-less path)", () => {
     // Symmetric to the codex filter test: agent-less platforms MUST still
-    // see `flow-build` because they write code in the main session.
+    // see the local-evidence-flow build reference because they write code in the main session.
     writeTrellisScripts();
     writeProjectFile(path.join(".trellis", ".developer"), "name=test\n");
     writeProjectFile(
@@ -6287,7 +6296,9 @@ print(len(entries))
       { cwd: tmpDir, encoding: "utf-8" },
     );
 
-    expect(output).toContain("`flow-build`");
+    expect(output).toContain(
+      "`local-evidence-flow/references/build.md`",
+    );
     expect(output).not.toContain("Dispatch the `trellis-implement` sub-agent");
   });
 
@@ -6620,8 +6631,8 @@ print(len(entries))
     );
 
     // The [Kilo, Antigravity, Devin] inline block content surfaces:
-    // it tells the main session to load flow-build directly.
-    expect(output).toContain("flow-build");
+    // it tells the main session to load the local build phase directly.
+    expect(output).toContain("references/build.md");
     expect(output).toContain("Read `{TASK_DIR}/prd.md`");
     // The Codex sub-agent dispatch text must NOT surface in inline mode.
     expect(output).not.toMatch(/Active task: <task path>/);
@@ -6918,7 +6929,7 @@ print(len(entries))
 
     // Simulate a bare "origin" remote whose default branch is main, while
     // the local checkout stays on a feature branch (#399 item 1 repro).
-    const remotePath = path.join(tmpDir, "..", "origin-bare.git");
+    const remotePath = path.join(tmpDir, "origin-bare.git");
     execSync(`git init -q --bare ${JSON.stringify(remotePath)}`, { cwd: tmpDir });
     execSync("git branch -m feature/some-work main", { cwd: tmpDir });
     execSync(`git remote add origin ${JSON.stringify(remotePath)}`, { cwd: tmpDir });

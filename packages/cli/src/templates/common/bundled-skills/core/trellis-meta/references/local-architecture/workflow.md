@@ -25,7 +25,7 @@ Each phase contains numbered steps, such as `1.3 Configure context`. These numbe
 `workflow.md` separates routing by platform capability:
 
 - Platforms with sub-agent support: dispatch `trellis-implement` by default for implementation and `trellis-check` for checking.
-- Platforms without sub-agent support: the main session loads `flow-build`, reads relevant project specs, then executes directly.
+- Platforms without sub-agent support: the main session loads `local-evidence-flow`, reads `references/build.md` plus relevant project specs, then executes directly.
 
 When changing local AI behavior, update the routing descriptions in `workflow.md` first, then check whether the corresponding platform skill, command, or agent files need to stay in sync.
 
@@ -68,7 +68,7 @@ After editing, make the AI reread `.trellis/workflow.md`; do not assume the flow
 
 `workflow.md` is the semantic center of the local workflow, but each platform can also have its own entry files:
 
-- shared workflow skills, such as `flow-frame-contract`, `flow-build`, and `flow-verify`.
+- shared workflow skills: `direct-workflow` for default work and `local-evidence-flow` with lazy phase references for explicit `/flow` work.
 - commands/prompts/workflows, such as continue and finish-work.
 - hooks, such as session-start or workflow-state injection.
 

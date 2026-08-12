@@ -15,6 +15,10 @@ Usage:
     python3 task.py set-base-branch <dir> <branch>  # Set PR target branch
     python3 task.py set-scope <dir> <scope>     # Set scope for PR title
     python3 task.py set-meta <dir> <key> <value>  # Set a task metadata key
+    python3 task.py progress <dir> <message>     # Append cross-session progress
+    python3 task.py receipt <dir> --stage verify -- <command>  # Record verification
+    python3 task.py review <dir> --decision approved|changes_requested
+    python3 task.py status <dir> [--json]        # Show lifecycle/evidence state
     python3 task.py archive <task-dir>          # Archive completed task
     python3 task.py list                        # List active tasks
     python3 task.py list-archive [month]        # List archived tasks
@@ -63,6 +67,12 @@ from common.task_context import (
     cmd_add_context,
     cmd_validate,
     cmd_list_context,
+)
+from common.task_evidence import (
+    cmd_progress,
+    cmd_receipt,
+    cmd_review,
+    cmd_status,
 )
 
 
@@ -402,6 +412,10 @@ Usage:
   python3 task.py set-base-branch <dir> <branch>     Set PR target branch
   python3 task.py set-scope <dir> <scope>            Set scope for PR title
   python3 task.py set-meta <dir> <key> <value>       Set/overwrite a task metadata key
+  python3 task.py progress <dir> <message>           Append cross-session progress
+  python3 task.py receipt <dir> --stage <stage> -- <command>  Run and record verification
+  python3 task.py review <dir> --decision <decision> Record final user review
+  python3 task.py status <dir> [--json]              Show lifecycle/evidence state
   python3 task.py archive <task-dir>                 Archive completed task
   python3 task.py add-subtask <parent> <child>       Link child task to parent
   python3 task.py remove-subtask <parent> <child>    Unlink child from parent
@@ -425,6 +439,9 @@ Examples:
   python3 task.py set-branch <dir> task/add-login
   python3 task.py start .trellis/tasks/01-21-add-login
   python3 task.py current --source
+  python3 task.py progress add-login "Implemented validation path"
+  python3 task.py receipt add-login --stage verify -- pnpm test
+  python3 task.py review add-login --decision approved --summary "Accepted by user"
   python3 task.py finish
   python3 task.py archive add-login
   python3 task.py add-subtask parent-task child-task  # Link existing tasks
@@ -551,6 +568,37 @@ def main() -> int:
     p_setmeta.add_argument("key", help="Metadata key")
     p_setmeta.add_argument("value", help="Metadata value")
 
+    # progress
+    p_progress = subparsers.add_parser("progress", help="Append task progress")
+    p_progress.add_argument("dir", help="Task directory")
+    p_progress.add_argument("message", help="Progress message")
+    p_progress.add_argument("--kind", default="note", help="Entry kind")
+    p_progress.add_argument("--run", help="Override run/session label")
+
+    # receipt
+    p_receipt = subparsers.add_parser("receipt", help="Run and record verification")
+    p_receipt.add_argument("dir", help="Task directory")
+    p_receipt.add_argument("--stage", required=True, help="Verification stage")
+    p_receipt.add_argument("--run", help="Override run/session label")
+    p_receipt.add_argument("receipt_command", nargs="+", help="Command after --")
+
+    # review
+    p_review = subparsers.add_parser("review", help="Record final user review")
+    p_review.add_argument("dir", help="Task directory")
+    p_review.add_argument(
+        "--decision",
+        required=True,
+        choices=("approved", "changes_requested"),
+        help="Final user review decision",
+    )
+    p_review.add_argument("--summary", help="Review summary")
+    p_review.add_argument("--run", help="Override run/session label")
+
+    # status
+    p_status = subparsers.add_parser("status", help="Show task evidence status")
+    p_status.add_argument("dir", help="Task directory")
+    p_status.add_argument("--json", action="store_true", help="Output machine-readable JSON")
+
     # archive
     p_archive = subparsers.add_parser("archive", help="Archive task")
     p_archive.add_argument("name", help="Task directory or name")
@@ -594,6 +642,10 @@ def main() -> int:
         "set-base-branch": cmd_set_base_branch,
         "set-scope": cmd_set_scope,
         "set-meta": cmd_set_meta,
+        "progress": cmd_progress,
+        "receipt": cmd_receipt,
+        "review": cmd_review,
+        "status": cmd_status,
         "archive": cmd_archive,
         "add-subtask": cmd_add_subtask,
         "remove-subtask": cmd_remove_subtask,

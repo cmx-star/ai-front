@@ -1,44 +1,47 @@
 # MCP Setup
 
-GitNexus and ABCoder are recommended when bootstrapping Trellis specs because they expose architecture and AST context to the agent. They are tool choices, not platform requirements. Configure them through whatever MCP mechanism your agent host provides.
+code-review-graph and ABCoder are recommended when bootstrapping Trellis specs because they expose architecture and AST context to the agent. They are tool choices, not platform requirements. Configure them through whatever MCP mechanism your agent host provides.
 
-## GitNexus
+## code-review-graph
 
-GitNexus builds a code knowledge graph from the repository. Use it for module boundaries, execution flows, dependency relationships, blast radius, and graph queries.
+code-review-graph builds a repository-local code knowledge graph. Use it for module boundaries, execution flows, dependency relationships, blast radius, and graph queries.
 
 ### Install and Index
 
 ```bash
-# Run from the repository root.
-npx gitnexus analyze
+# Run from the repository root. uvx downloads an isolated runner when needed.
+uvx code-review-graph build --repo .
 
 # Check index status.
-npx gitnexus status
+uvx code-review-graph status --repo .
 
-# Re-index after code changes when the analysis is stale.
-npx gitnexus analyze
+# Incrementally update from the commit recorded by status.
+uvx code-review-graph update --repo . --base <indexed-sha>
 ```
 
-The index is written to `.gitnexus/`. Keep embeddings only if the project already uses them; otherwise a normal index is enough for spec bootstrapping.
+The index is written to `.code-review-graph/` in the repository. Keep it project-local so two repositories can be analyzed in parallel without sharing graph state. A normal index is enough for spec bootstrapping; embeddings are optional and may add dependencies or external-provider requirements.
 
 ### MCP Server Command
 
-Use this server command in the host's MCP configuration:
+Use a project-level MCP entry so the server always resolves the repository from that project's root. For Codex, `.codex/config.toml` should contain:
 
-```bash
-npx -y gitnexus mcp
+```toml
+[mcp_servers.code-review-graph]
+command = "uvx"
+args = ["code-review-graph", "serve", "--repo", "."]
+cwd = "."
 ```
 
 ### Useful Tools
 
 | Tool | Purpose |
 |------|---------|
-| `gitnexus_query` | Find execution flows and functional areas by concept |
-| `gitnexus_context` | Inspect callers, callees, references, and process participation for a symbol |
-| `gitnexus_impact` | Understand blast radius before changing a symbol |
-| `gitnexus_detect_changes` | Check changed symbols and affected flows before finishing |
-| `gitnexus_cypher` | Run direct graph queries |
-| `gitnexus_list_repos` | List indexed repositories |
+| `get_minimal_context_tool` | Get compact graph status, risk, communities, and suggested next tools |
+| `get_architecture_overview_tool` | Inspect communities and cross-community coupling |
+| `semantic_search_nodes_tool` | Find code entities by keyword or semantic similarity |
+| `query_graph_tool` | Inspect callers, callees, imports, tests, and other predefined relationships |
+| `get_impact_radius_tool` | Understand blast radius for changed files |
+| `detect_changes_tool` | Check changed nodes, affected flows, and review priorities before finishing |
 
 ## ABCoder
 
@@ -85,6 +88,6 @@ abcoder mcp ~/abcoder-asts
 After configuration, verify from the agent host that both MCP servers are visible. Then run one simple query against each server before starting the spec writing pass.
 
 ```bash
-ls .gitnexus/meta.json
+uvx code-review-graph status --repo .
 ls ~/abcoder-asts/*.json
 ```

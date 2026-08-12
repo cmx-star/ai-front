@@ -9,10 +9,14 @@ description: 把用户显式输入的 `/flow` 请求路由到一个证据驱动�
 
 ## 主键和状态
 
-- WorkItem 是需求主键；Conversation 只通过 Run 绑定 WorkItem，不能作为需求目录名。
-- 一个 Run 只能绑定一个 WorkItem 或 Delivery。
-- 并行 Run 必须使用不同 workspace/worktree，WorkItem 的写入范围不得重叠。
-- 正式 WorkItem 读取 `spec.md`、`plan.md` 和 `progress.md`，Task、checkpoint 与 receipt 使用 JSON。
+- Trellis Task 是需求主键；Conversation 只通过
+  `.trellis/.runtime/sessions/<context>.json` 绑定 Task，不能作为任务目录名。
+- 一个 Conversation 同时只绑定一个 Task。不同 Conversation 可以绑定不同
+  Task；需要共同处理同一 Task 时复用同一个 `.trellis/tasks/<task>/`，不要复制任务文件。
+- 并行写入必须使用不同 workspace/worktree，Task 的写入范围不得重叠。
+- 正式 Task 读取 `prd.md`、可选 `design.md`、可选 `implement.md` 和
+  `progress.md`；命令 receipt 写入 `receipts.jsonl`，生命周期与最终审核写入
+  `task.json`。
 
 ## 阶段
 
@@ -32,61 +36,54 @@ frame -> solution -> slice -> build -> verify -> review
 - `verify`：成功 receipt、检查结果和未验证风险。
 - `review`：正确性、安全、兼容性、范围漂移、测试缺口和剩余风险。
 
-## Flow Gate 协议
+## 阶段证据
 
-每个阶段结束时先存储精确 JSON，再展示简洁检查点。顶层结果形状为：
-
-```workflow-result
-{"protocol":"workflow-gate/v2","kind":"flow_stage","work_item_id":"WI-001","run_id":"R-001","stage":"<frame|solution|slice|build|diagnose|verify|review>","status":"<in_progress|passed|blocked>","summary":"...","next_stage":"<stage|awaiting_user_review|ready_for_integration|null>","data":{},"evidence":[]}
-```
+每个阶段结束时先把可恢复证据写入当前 Task，再展示简洁检查点：
 
 ```bash
-python3 "$HOME/.codex/hooks/workflow_gate.py" checkpoint <<'JSON'
-{ ...完整 workflow-result JSON... }
-JSON
+python3 ./.trellis/scripts/task.py progress <task> "frame passed: scope and acceptance confirmed" --kind checkpoint
+python3 ./.trellis/scripts/task.py receipt <task> --stage verify -- <verification-command>
+python3 ./.trellis/scripts/task.py status <task> --json
 ```
 
-推进规则：
-
-- `passed` 只能沿标准阶段顺序推进。
-- `in_progress` 和 `blocked` 使用 `next_stage: null`。
-- 独立 WorkItem 的 `review` 通过后进入 `awaiting_user_review`。
-- Delivery 中的 WorkItem 的 `review` 通过后进入 `ready_for_integration`。
-- 未获得用户最终审核，不得进入 `completed`。
-- Stop 门禁持续 fail-closed，不按重试次数自动放行。
-
-`verify` 的必需检查通过 receipt 执行，并把每个 `WORKFLOW_RECEIPT` ID 写入 `data.receipt_ids`：
-
-```bash
-python3 "$HOME/.codex/hooks/workflow_gate.py" receipt --stage verify -- <verification-command>
-```
+- 阶段只沿 `frame -> solution -> slice -> build -> verify -> review` 推进；
+  `diagnose` 可以返回前述任一阶段。
+- `progress.md` 记录阶段、决定、偏离、失败尝试和下一动作。
+- `receipts.jsonl` 保存验证命令、退出码、时间和运行标识。
+- `review` 结束后进入用户最终审核。新 Task 未获得 `approved` 前不得归档，
+  不按重试次数自动放行。
 
 ## 阶段路由
 
-- 要求或边界不清：`flow-frame-contract`。
-- 技术方案、官方文档或公共接口：`flow-source-design`。
-- 多步骤切分或请求委派：`flow-slice-plan`。
-- 范围明确的实施、测试或重构：`flow-build`。
-- 失败、回归或性能异常：`flow-diagnose`。
-- 完成证据或浏览器检查：`flow-verify`。
-- 审查、发布或交接：`flow-review-ship`。
+- 要求或边界不清：读取 `references/frame.md`。
+- 技术方案、官方文档或公共接口：读取 `references/solution.md`。
+- 多步骤切分或请求委派：读取 `references/slice.md`。
+- 范围明确的实施、测试或重构：读取 `references/build.md`。
+- 失败、回归或性能异常：读取 `references/diagnose.md`。
+- 完成证据或浏览器检查：读取 `references/verify.md`。
+- 审查、发布或交接：读取 `references/review.md`。
 
-每次只加载一个阶段。阶段通过且仍有下一阶段时，在同一请求中继续；只在确实阻塞、等待重大决策或进入最终用户审核时停止。重大决策或最终审核通过可靠的对话载体展示一次，并把背景、选择和最终影响写入 `spec.md`；展示后立即等待。恢复时先读取 Markdown、状态文件和对话记录，不得重复展示。平台原生问题能力仅按 `portable-interaction-output` 作为可选增强。只有用户在同一请求中显式要求子代理时才委派。
+每次只加载一个阶段参考。阶段通过且仍有下一阶段时，在同一请求中继续；只在确实阻塞、等待重大决策或进入最终用户审核时停止。重大决策或最终审核通过可靠的对话载体展示一次，并把背景、选择和最终影响写入 `prd.md` 或 `design.md`；展示后立即等待。恢复时先读取 Task Markdown、`task.json`、receipt 和对话记录，不得重复展示。平台原生问题能力仅按 `portable-interaction-output` 作为可选增强。只有用户在同一请求中显式要求子代理时才委派。
 
 ## 持久化
 
-需要跨上下文恢复时初始化 WorkItem：
+需要跨上下文恢复时创建或绑定 Trellis Task：
 
 ```bash
-"${CODEX_HOME:-$HOME/.codex}/skills/local-evidence-flow/scripts/init-workflow-notes.sh" --work-item WI-001 --title "需求标题"
+python3 ./.trellis/scripts/task.py create "需求标题" --slug <task-slug> --package <package>
+python3 ./.trellis/scripts/task.py start <task>
 ```
 
-标准项目生成：
+标准任务目录：
 
 ```text
-.usr-ai-frontend/work-items/WI-001/spec.md
-.usr-ai-frontend/work-items/WI-001/plan.md
-.usr-ai-frontend/state/work-items/WI-001/progress.md
+.trellis/tasks/<task>/task.json
+.trellis/tasks/<task>/prd.md
+.trellis/tasks/<task>/design.md       # 复杂任务按需创建
+.trellis/tasks/<task>/implement.md    # 多切片任务按需创建
+.trellis/tasks/<task>/progress.md
+.trellis/tasks/<task>/receipts.jsonl
 ```
 
-未初始化 `.usr-ai-frontend` 的项目在仓库外使用同样的三文件模型。Conversation 只保存到 WorkItem 的活动映射，不复制文件。
+Conversation 的活动映射保存在 `.trellis/.runtime/sessions/`，不复制文件，
+也不创建 `.usr-ai-frontend` 或仓库外的第二套任务目录。

@@ -218,7 +218,7 @@ describe("pi templates", () => {
     const templates = collectPiTemplates();
 
     expect(
-      templates.get(".agents/skills/flow-verify/SKILL.md"),
+      templates.get(".agents/skills/local-evidence-flow/SKILL.md"),
     ).toBeDefined();
     for (const key of templates.keys()) {
       expect(key.startsWith(".pi/skills/")).toBe(false);

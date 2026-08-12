@@ -395,7 +395,7 @@ describe("init() integration", () => {
     ).toBe(true);
     expect(
       fs.existsSync(
-        path.join(tmpDir, ".kiro", "skills", "flow-verify", "SKILL.md"),
+        path.join(tmpDir, ".kiro", "skills", "local-evidence-flow", "SKILL.md"),
       ),
     ).toBe(true);
     expect(fs.existsSync(path.join(tmpDir, ".claude"))).toBe(false);
@@ -453,7 +453,7 @@ describe("init() integration", () => {
     ).toBe(true);
     expect(
       fs.existsSync(
-        path.join(tmpDir, ".qoder", "skills", "flow-frame-contract", "SKILL.md"),
+        path.join(tmpDir, ".qoder", "skills", "local-evidence-flow", "SKILL.md"),
       ),
     ).toBe(true);
     expect(fs.existsSync(path.join(tmpDir, ".claude"))).toBe(false);
@@ -602,7 +602,7 @@ describe("init() integration", () => {
     // Skills (trellis- prefix)
     expect(
       fs.existsSync(
-        path.join(tmpDir, ".factory", "skills", "flow-verify", "SKILL.md"),
+        path.join(tmpDir, ".factory", "skills", "local-evidence-flow", "SKILL.md"),
       ),
     ).toBe(true);
     expect(fs.existsSync(path.join(tmpDir, ".claude"))).toBe(false);
@@ -626,7 +626,7 @@ describe("init() integration", () => {
     ).toBe(true);
     expect(
       fs.existsSync(
-        path.join(tmpDir, ".agents", "skills", "flow-verify", "SKILL.md"),
+        path.join(tmpDir, ".agents", "skills", "local-evidence-flow", "SKILL.md"),
       ),
     ).toBe(true);
     expect(
@@ -667,7 +667,7 @@ describe("init() integration", () => {
     // Shared workflow + bundled skills → .agents/skills/
     expect(
       fs.existsSync(
-        path.join(tmpDir, ".agents", "skills", "flow-verify", "SKILL.md"),
+        path.join(tmpDir, ".agents", "skills", "local-evidence-flow", "SKILL.md"),
       ),
     ).toBe(true);
     expect(
@@ -858,7 +858,7 @@ describe("init() integration", () => {
     ).toBe(false);
     expect(
       fs.existsSync(
-        path.join(tmpDir, ".zcode", "skills", "flow-verify", "SKILL.md"),
+        path.join(tmpDir, ".zcode", "skills", "local-evidence-flow", "SKILL.md"),
       ),
     ).toBe(true);
     expect(
@@ -937,7 +937,7 @@ describe("init() integration", () => {
     expect(fs.readFileSync(workflowMd, "utf-8")).toBe("user modified content");
   });
 
-  it("#6 re-init with force produces identical file set", async () => {
+  it("#6 re-init with force produces identical file and hash sets", async () => {
     await init({ yes: true, force: true });
 
     const collectFiles = (dir: string): string[] => {
@@ -954,10 +954,56 @@ describe("init() integration", () => {
     };
 
     const first = collectFiles(tmpDir);
+    const firstHashes = fs.readFileSync(
+      path.join(tmpDir, ".trellis", ".template-hashes.json"),
+      "utf-8",
+    );
     await init({ yes: true, force: true });
     const second = collectFiles(tmpDir);
+    const secondHashes = fs.readFileSync(
+      path.join(tmpDir, ".trellis", ".template-hashes.json"),
+      "utf-8",
+    );
 
     expect(second).toEqual(first);
+    expect(secondHashes).toBe(firstHashes);
+  });
+
+  it("#6a initializes the project-local code graph after fresh init", async () => {
+    await init({ yes: true });
+
+    expect(execSync).toHaveBeenCalledWith(
+      "uvx code-review-graph build --repo . -q",
+      expect.objectContaining({ cwd: tmpDir }),
+    );
+    expect(fs.readFileSync(path.join(tmpDir, ".gitignore"), "utf-8")).toContain(
+      ".code-review-graph/",
+    );
+  });
+
+  it("#6b refreshes an existing project graph on the re-init fast path", async () => {
+    await init({ yes: true, user: "alice" });
+    const graphDir = path.join(tmpDir, ".code-review-graph");
+    fs.mkdirSync(graphDir, { recursive: true });
+    fs.writeFileSync(path.join(graphDir, "graph.db"), "");
+    vi.mocked(execSync).mockImplementation(((cmd: string) => {
+      const expectedPythonCmd =
+        process.platform === "win32" ? "python" : "python3";
+      if (cmd === `${expectedPythonCmd} --version`) {
+        return "Python 3.11.12";
+      }
+      if (cmd === "uvx code-review-graph status --repo .") {
+        return "Built at commit: abcdef1234567890\n";
+      }
+      return "";
+    }) as typeof execSync);
+
+    await init({ yes: true });
+
+    expect(execSync).toHaveBeenCalledWith(
+      "uvx code-review-graph update --repo . --base abcdef1234567890 -q",
+      expect.objectContaining({ cwd: tmpDir }),
+    );
   });
 
   it("#7 passes developer name to init_developer script", async () => {

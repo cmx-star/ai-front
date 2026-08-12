@@ -66,6 +66,7 @@ import {
 import { setupProxy, maskProxyUrl } from "../utils/proxy.js";
 import { toPosix } from "../utils/posix.js";
 import { updateHashes } from "../utils/template-hash.js";
+import { initializeCodeReviewGraph } from "../utils/code-review-graph.js";
 
 const MIN_PYTHON_MAJOR = 3;
 const MIN_PYTHON_MINOR = 9;
@@ -686,8 +687,9 @@ code every session.
 - **\`<workflow-state>\` tag** is auto-injected with every user message,
   carrying the current task + phase hint.
 - **\`/trellis:continue\`** loads the Phase Index, reads \`prd.md\` + recent
-  activity, and routes to the shared workflow skills (\`flow-frame-contract\`
-  for planning, \`flow-build\` for inline implementation) or to the
+  activity, and routes to \`local-evidence-flow\` phase references
+  (\`references/frame.md\` for planning, \`references/build.md\` for inline
+  implementation) or to the
   \`trellis-implement\` / \`trellis-check\` agents when agent dispatch is enabled.
 - **\`trellis-implement\` sub-agent** is spawned when code needs to be written.
   The platform hook reads \`{TASK_DIR}/implement.jsonl\` and auto-injects those
@@ -1206,7 +1208,10 @@ export async function init(options: InitOptions): Promise<void> {
       developerName,
       pythonCmd,
     );
-    if (reinitDone) return;
+    if (reinitDone) {
+      initializeCodeReviewGraph(cwd);
+      return;
+    }
     // reinitDone === false means user chose "full re-initialize" → fall through
   }
 
@@ -1969,7 +1974,13 @@ export async function init(options: InitOptions): Promise<void> {
   }
 
   // Initialize template hashes for modification tracking
-  const hashedCount = initializeHashes(cwd, { trackedPaths: writtenPaths });
+  const hashedCount = initializeHashes(cwd, {
+    trackedPaths: writtenPaths,
+    // On full re-init, byte-identical managed files are intentionally not
+    // recorded as writes. Preserve their existing ownership entries while
+    // refreshing any files that force mode actually overwrote.
+    merge: !isFirstInit,
+  });
   if (useRemoteTemplate) {
     const specFilesToHash = new Map<string, string>();
     for (const relativePath of collectSpecPaths(cwd)) {
@@ -2049,6 +2060,8 @@ export async function init(options: InitOptions): Promise<void> {
       }
     }
   }
+
+  initializeCodeReviewGraph(cwd);
 }
 
 /**

@@ -36,7 +36,7 @@ Index files list the specific guideline docs to read when you actually start cod
 ## Step 4: Decide next action
 From Step 1 you know the current task and status. Check the task directory:
 
-- **Active task status `planning` + no `prd.md`** → Phase 1.1. Load `flow-frame-contract`; use `flow-slice-plan` when multiple ordered deliverables are needed.
+- **Active task status `planning` + no `prd.md`** → Phase 1.1. Load `local-evidence-flow` and read `references/frame.md`; add `references/slice.md` when multiple ordered deliverables are needed.
 - **Active task status `planning` + `prd.md` exists** → stay in Phase 1. Lightweight tasks can be PRD-only; complex tasks need `design.md` + `implement.md`. Load the relevant Phase 1 step detail before `task.py start`.
 - **Active task status `in_progress`** → Phase 2 step 2.1. Load the step detail:
   ```bash
@@ -50,11 +50,11 @@ From Step 1 you know the current task and status. Check the task directory:
 
 | User intent | Skill |
 |---|---|
-| New feature / unclear requirements | `flow-frame-contract` |
-| Multi-step implementation planning | `flow-slice-plan` |
-| About to write code | `flow-build` |
-| Done coding / quality check | `flow-verify`, then `flow-review-ship` |
-| Stuck / fixed same bug multiple times | `flow-diagnose` |
+| New feature / unclear requirements | `local-evidence-flow` → `references/frame.md` |
+| Multi-step implementation planning | `local-evidence-flow` → `references/slice.md` |
+| About to write code | `local-evidence-flow` → `references/build.md` |
+| Done coding / quality check | `local-evidence-flow` → `references/verify.md`, then `references/review.md` |
+| Stuck / fixed same bug multiple times | `local-evidence-flow` → `references/diagnose.md` |
 | Learned something worth capturing | `update-context` |
 
 Full rules + anti-rationalization table in `.trellis/workflow.md`.

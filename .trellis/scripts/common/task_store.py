@@ -56,6 +56,11 @@ from .task_utils import (
     resolve_task_dir,
     run_task_hooks,
 )
+from .task_evidence import (
+    ensure_task_evidence_files,
+    initialize_review_meta,
+    review_blocks_archive,
+)
 
 
 # =============================================================================
@@ -236,6 +241,7 @@ def cmd_create(args: argparse.Namespace) -> int:
     meta = _parse_meta_pairs(getattr(args, "meta", None))
     if meta is None:
         return 1
+    initialize_review_meta(meta)
 
     # Validate --package (CLI source: fail-fast)
     package: str | None = getattr(args, "package", None)
@@ -394,11 +400,12 @@ def cmd_create(args: argparse.Namespace) -> int:
             _default_prd_content(args.title, description),
             encoding="utf-8",
         )
+    ensure_task_evidence_files(task_dir, args.title)
 
     # Seed implement.jsonl / check.jsonl for sub-agent-capable platforms.
     # Agent curates real entries during planning when the task needs them.
     # Agent-less platforms (Kilo / Antigravity / Devin) skip this — they
-    # load specs through flow-build in the main session instead of JSONL.
+    # load specs through local-evidence-flow's build reference in the main session instead of JSONL.
     seeded_jsonl = False
     if _has_subagent_platform(repo_root):
         for jsonl_name in ("implement.jsonl", "check.jsonl"):
@@ -556,6 +563,17 @@ def cmd_archive(args: argparse.Namespace) -> int:
     if task_json_path.is_file():
         data = read_json(task_json_path)
         if data:
+            if review_blocks_archive(data):
+                print(
+                    colored(
+                        "Error: final user review is not approved. Run "
+                        f"`task.py review {dir_name} --decision approved` before archiving.",
+                        Colors.RED,
+                    ),
+                    file=sys.stderr,
+                )
+                return 1
+
             # Warn (don't block) when the recorded branch is stale — it was
             # likely already merged and deleted (#399 item 2).
             stored_branch = data.get("branch")

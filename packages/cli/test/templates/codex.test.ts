@@ -96,6 +96,14 @@ describe("codex getConfigTemplate", () => {
     expect(config.targetPath).toBe("config.toml");
     expect(config.content).toContain("project_doc_fallback_filenames");
     expect(config.content).toContain("AGENTS.md");
+    expect(config.content).toMatch(
+      /^\[mcp_servers\.code-review-graph\]\s*$/m,
+    );
+    expect(config.content).toContain(
+      'args = ["code-review-graph", "serve", "--repo", "."]',
+    );
+    expect(config.content).toContain('cwd = "."');
+    expect(config.content).not.toContain("/Users/");
   });
 
   // The structured [features.multi_agent_v2] table form is only accepted by

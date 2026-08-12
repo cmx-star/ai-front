@@ -258,6 +258,56 @@ describe("update() integration", () => {
     expect(entries.filter((e) => e.startsWith(".backup-")).length).toBe(0);
   });
 
+  it("removes only manifest-owned retired skill files and releases modified files", async () => {
+    await init({ yes: true, force: true, codex: true });
+
+    const pristinePath = ".agents/skills/flow-build/SKILL.md";
+    const modifiedPath = ".agents/skills/planning-with-files/SKILL.md";
+    const missingPath = ".agents/skills/flow-verify/SKILL.md";
+    const userPath = ".agents/skills/planning-with-files/user-notes.md";
+    const pristineContent = "# Retired pristine skill\n";
+    const originalModifiedContent = "# Retired skill before user edit\n";
+
+    writeProjectFile(pristinePath, pristineContent);
+    writeProjectFile(modifiedPath, "# User customized retired skill\n");
+    writeProjectFile(userPath, "# User-owned notes\n");
+
+    const hashes = readHashesV2(hashFilePath());
+    hashes[pristinePath] = computeHash(pristineContent);
+    hashes[modifiedPath] = computeHash(originalModifiedContent);
+    hashes[missingPath] = computeHash("# Missing retired skill\n");
+    writeHashesV2(hashFilePath(), hashes);
+
+    await update({ force: true });
+
+    expect(fs.existsSync(projectFile(pristinePath))).toBe(false);
+    expect(readProjectFile(modifiedPath)).toBe(
+      "# User customized retired skill\n",
+    );
+    expect(readProjectFile(userPath)).toBe("# User-owned notes\n");
+
+    const finalHashes = readHashesV2(hashFilePath());
+    expect(finalHashes).not.toHaveProperty(pristinePath);
+    expect(finalHashes).not.toHaveProperty(modifiedPath);
+    expect(finalHashes).not.toHaveProperty(missingPath);
+  });
+
+  it("dry-run reports retired skills without changing files or ownership", async () => {
+    await init({ yes: true, force: true, codex: true });
+
+    const retiredPath = ".agents/skills/flow-build/SKILL.md";
+    const content = "# Retired pristine skill\n";
+    writeProjectFile(retiredPath, content);
+    const hashes = readHashesV2(hashFilePath());
+    hashes[retiredPath] = computeHash(content);
+    writeHashesV2(hashFilePath(), hashes);
+
+    await update({ dryRun: true, force: true });
+
+    expect(readProjectFile(retiredPath)).toBe(content);
+    expect(readHashesV2(hashFilePath())).toHaveProperty(retiredPath);
+  });
+
   it("#1b current OpenCode templates are not classified as deprecated", async () => {
     const startPath = ".opencode/commands/trellis/start.md";
     await init({ yes: true, force: true, opencode: true });
@@ -279,7 +329,7 @@ describe("update() integration", () => {
       fs.existsSync(projectFile(".zcode/skills/trellis-start/SKILL.md")),
     ).toBe(false);
     expect(
-      fs.existsSync(projectFile(".zcode/skills/flow-verify/SKILL.md")),
+      fs.existsSync(projectFile(".zcode/skills/local-evidence-flow/SKILL.md")),
     ).toBe(true);
     expect(
       fs.existsSync(projectFile(".zcode/agents/trellis-research.md")),
@@ -301,7 +351,7 @@ describe("update() integration", () => {
       fs.existsSync(projectFile(".zcode/skills/trellis-start/SKILL.md")),
     ).toBe(false);
     expect(
-      fs.existsSync(projectFile(".zcode/skills/flow-verify/SKILL.md")),
+      fs.existsSync(projectFile(".zcode/skills/local-evidence-flow/SKILL.md")),
     ).toBe(true);
     expect(
       fs.existsSync(projectFile(".zcode/agents/trellis-research.md")),
@@ -326,7 +376,7 @@ describe("update() integration", () => {
     // `.agents/skills/` now holds the correct, neutral, current-version
     // content (written by both Codex and current Pi in current code).
     const neutralContent = readProjectFile(
-      ".agents/skills/flow-build/SKILL.md",
+      ".agents/skills/direct-workflow/SKILL.md",
     );
 
     // Fabricate the pre-fix `.pi/skills/` leftover. Current bundled skills
@@ -339,7 +389,7 @@ describe("update() integration", () => {
       resolveBundledSkills(piCtx),
     );
 
-    const legacyPath = ".pi/skills/flow-build/SKILL.md";
+    const legacyPath = ".pi/skills/direct-workflow/SKILL.md";
     const currentLegacyContent = legacyPiSkillFiles.get(legacyPath);
     expect(currentLegacyContent).toBeDefined();
     const legacyContent = `${currentLegacyContent}\n<!-- legacy Pi rendering -->\n`;
@@ -354,11 +404,11 @@ describe("update() integration", () => {
     }
     writeHashesV2(hashFilePath(), hashes);
 
-    expect(fs.existsSync(projectFile(".pi/skills/flow-build"))).toBe(
+    expect(fs.existsSync(projectFile(".pi/skills/direct-workflow"))).toBe(
       true,
     );
     expect(
-      fs.existsSync(projectFile(".agents/skills/flow-build")),
+      fs.existsSync(projectFile(".agents/skills/direct-workflow")),
     ).toBe(true);
 
     // Build the current-version templates map for `.agents/skills/` the way
@@ -404,7 +454,7 @@ describe("update() integration", () => {
     // `.agents/skills/` must end up with the correct, current, neutral
     // content — not the stale Pi-flavored bytes from the deleted legacy dir.
     expect(
-      readProjectFile(".agents/skills/flow-build/SKILL.md"),
+      readProjectFile(".agents/skills/direct-workflow/SKILL.md"),
     ).toBe(neutralContent);
   });
 

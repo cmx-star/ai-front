@@ -99,19 +99,6 @@ function readConfiguredFile(root: string, relativePath: string): string {
  */
 const CONFIGURE_ONLY_PATHS = new Set([".claude/hooks/statusline.py"]);
 
-/**
- * Directories `configure` creates with no file underneath. A
- * `Map<path, content>` cannot express an empty directory, so each one is
- * named here against the platform that needs it.
- */
-const CONFIGURE_ONLY_EMPTY_DIRS: Partial<Record<(typeof PLATFORM_IDS)[number], string[]>> =
-  {
-    // Trellis ships no Codex-specific skills (they all land in
-    // `.agents/skills/`, which Codex reads too). The directory is still
-    // created so users have the conventional place for their own.
-    codex: [".codex/skills"],
-  };
-
 /** Every file under `root`, as POSIX paths relative to `root`. */
 function walkFiles(root: string, rel = ""): string[] {
   const found: string[] = [];
@@ -319,8 +306,8 @@ describe("configurePlatform", () => {
 
         expect(
           walkEmptyDirs(platformDir),
-          `${id} created empty directories not named in CONFIGURE_ONLY_EMPTY_DIRS`,
-        ).toEqual(CONFIGURE_ONLY_EMPTY_DIRS[id] ?? []);
+          `${id} created empty directories`,
+        ).toEqual([]);
 
         // Idempotency: init runs configure, update runs collectTemplates, and
         // re-running init must not accumulate or rewrite anything.
@@ -430,6 +417,37 @@ describe("configurePlatform", () => {
     expect(
       fs.existsSync(path.join(skillsRoot, "trellis-start", "SKILL.md")),
     ).toBe(true);
+  });
+
+  it("configurePlatform('codex') does not create an empty .codex/skills directory", async () => {
+    await configurePlatform("codex", tmpDir);
+
+    expect(fs.existsSync(path.join(tmpDir, ".codex", "skills"))).toBe(false);
+  });
+
+  it("configurePlatform('codex') removes a legacy empty .codex/skills directory", async () => {
+    const skillsRoot = path.join(tmpDir, ".codex", "skills");
+    fs.mkdirSync(skillsRoot, { recursive: true });
+
+    await configurePlatform("codex", tmpDir);
+
+    expect(fs.existsSync(skillsRoot)).toBe(false);
+  });
+
+  it("configurePlatform('codex') preserves user content under .codex/skills", async () => {
+    const userSkill = path.join(
+      tmpDir,
+      ".codex",
+      "skills",
+      "my-skill",
+      "SKILL.md",
+    );
+    fs.mkdirSync(path.dirname(userSkill), { recursive: true });
+    fs.writeFileSync(userSkill, "# My skill\n");
+
+    await configurePlatform("codex", tmpDir);
+
+    expect(fs.readFileSync(userSkill, "utf-8")).toBe("# My skill\n");
   });
 
   it("configurePlatform('codex') writes custom agents and config", async () => {
@@ -789,7 +807,7 @@ describe("configurePlatform", () => {
 
     expect(
       fs.existsSync(
-        path.join(tmpDir, ".grok", "skills", "flow-verify", "SKILL.md"),
+        path.join(tmpDir, ".grok", "skills", "local-evidence-flow", "SKILL.md"),
       ),
     ).toBe(true);
     expect(
@@ -834,7 +852,7 @@ describe("configurePlatform", () => {
 
     expect(
       fs.existsSync(
-        path.join(tmpDir, ".snow", "skills", "flow-verify", "SKILL.md"),
+        path.join(tmpDir, ".snow", "skills", "local-evidence-flow", "SKILL.md"),
       ),
     ).toBe(true);
     // hasHooks=true → trellis-start is filtered out (session inject replaces it)
@@ -1036,10 +1054,10 @@ describe("configurePlatform", () => {
     const expectedVerify = resolveBundledSkills(
       AI_TOOLS.zcode.templateContext,
     ).find(
-      (file) => file.relativePath === "flow-verify/SKILL.md",
+      (file) => file.relativePath === "local-evidence-flow/SKILL.md",
     );
     if (!expectedVerify) {
-      throw new Error("Expected ZCode private skills to include flow-verify");
+      throw new Error("Expected ZCode private skills to include local-evidence-flow");
     }
 
     expect(
@@ -1082,12 +1100,12 @@ describe("configurePlatform", () => {
     ).toBe(false);
     expect(
       fs.existsSync(
-        path.join(tmpDir, ".zcode", "skills", "flow-verify", "SKILL.md"),
+        path.join(tmpDir, ".zcode", "skills", "local-evidence-flow", "SKILL.md"),
       ),
     ).toBe(true);
     expect(
       fs.readFileSync(
-        path.join(tmpDir, ".zcode", "skills", "flow-verify", "SKILL.md"),
+        path.join(tmpDir, ".zcode", "skills", "local-evidence-flow", "SKILL.md"),
         "utf-8",
       ),
     ).toBe(replacePythonCommandLiterals(expectedVerify.content));
@@ -1148,7 +1166,7 @@ describe("configurePlatform", () => {
     expect(templates?.has(".zcode/skills/trellis-finish-work/SKILL.md")).toBe(
       false,
     );
-    expect(templates?.has(".zcode/skills/flow-verify/SKILL.md")).toBe(true);
+    expect(templates?.has(".zcode/skills/local-evidence-flow/SKILL.md")).toBe(true);
     expect(
       templates?.has(".zcode/skills/trellis-session-insight/SKILL.md"),
     ).toBe(true);
@@ -1421,13 +1439,13 @@ describe("configurePlatform", () => {
       tmpDir,
       ".factory",
       "skills",
-      "flow-verify",
+      "local-evidence-flow",
       "SKILL.md",
     );
     expect(fs.existsSync(skillPath)).toBe(true);
     const content = fs.readFileSync(skillPath, "utf-8");
     expect(content.startsWith("---\n")).toBe(true);
-    expect(content).toContain("name: flow-verify");
+    expect(content).toContain("name: local-evidence-flow");
   });
 
   it("configurePlatform('pi') creates extension-backed Pi assets", async () => {
@@ -1447,7 +1465,7 @@ describe("configurePlatform", () => {
     ).toBe(true);
     expect(
       fs.existsSync(
-        path.join(tmpDir, ".agents", "skills", "flow-verify", "SKILL.md"),
+        path.join(tmpDir, ".agents", "skills", "local-evidence-flow", "SKILL.md"),
       ),
     ).toBe(true);
     expect(
@@ -1558,7 +1576,7 @@ describe("configurePlatform", () => {
     expect(templates?.get(".pi/prompts/trellis-finish-work.md")).toBeDefined();
     expect(templates?.get(".pi/prompts/trellis-continue.md")).toBeDefined();
     expect(
-      templates?.get(".agents/skills/flow-verify/SKILL.md"),
+      templates?.get(".agents/skills/local-evidence-flow/SKILL.md"),
     ).toBeDefined();
     expect(
       templates?.get(

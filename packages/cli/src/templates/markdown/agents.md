@@ -16,6 +16,19 @@ If you're using Codex or another agent-capable tool, additional project-scoped h
 - `.agents/skills/` — reusable Trellis skills
 - `.codex/agents/` — optional custom subagents
 
+## Code Intelligence
+
+This project uses `code-review-graph`. Its repository-local index is stored in
+`.code-review-graph/` and is initialized by `trellis init`.
+
+- Before changing a function, class, or method, use `get_impact_radius_tool`.
+- For unfamiliar code, prefer graph search, relationship, architecture, and
+  flow tools before broad file scanning.
+- Before committing, use `detect_changes_tool` to verify affected symbols,
+  execution flows, and test gaps.
+- Treat source files and project tests as authoritative when the graph is stale
+  or incomplete.
+
 Managed by Trellis. Edits outside this block are preserved; edits inside may be overwritten by a future `trellis update`.
 
 <!-- TRELLIS:END -->

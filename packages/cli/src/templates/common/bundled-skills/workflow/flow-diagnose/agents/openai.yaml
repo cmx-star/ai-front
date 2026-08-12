@@ -1,4 +1,0 @@
-interface:
-  display_name: "Flow 诊断"
-  short_description: "在修复失败前建立反馈循环并定位根因"
-  default_prompt: "使用 $flow-diagnose 为这个故障建立反馈循环并定位根因。"

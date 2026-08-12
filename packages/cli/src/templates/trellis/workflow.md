@@ -190,7 +190,7 @@ Complex task: ask the user if you can create a Trellis task and enter the planni
 <!-- Per-turn breadcrumb: shown throughout Phase 1 (status='planning') -->
 
 [workflow-state:planning]
-Load `flow-frame-contract`; use `flow-slice-plan` when the work needs executable slices; stay in planning.
+Load `local-evidence-flow` and read `references/frame.md`; add `references/slice.md` when the work needs executable slices; stay in planning.
 Lightweight: `prd.md` can be enough. Complex: finish `prd.md`, `design.md`, and `implement.md`; ask for review before `task.py start`.
 Multi-deliverable scope: consider a parent task plus independently verifiable child tasks; dependencies must be written in child artifacts, not implied by tree position.
 Sub-agent mode: curate `implement.jsonl` and `check.jsonl` as spec/research manifests before start.
@@ -199,14 +199,14 @@ Sub-agent mode: curate `implement.jsonl` and `check.jsonl` as spec/research mani
 <!-- Per-turn breadcrumb: shown throughout Phase 1 when codex.dispatch_mode=inline.
      Codex-only opt-in alternate to [workflow-state:planning]. The main agent
      edits code directly in Phase 2, so jsonl curation is skipped —
-     the inline workflow loads `flow-build` instead of injecting JSONL
+     the inline workflow reads `local-evidence-flow/references/build.md` instead of injecting JSONL
      into a sub-agent. -->
 
 [workflow-state:planning-inline]
-Load `flow-frame-contract`; use `flow-slice-plan` when the work needs executable slices; stay in planning.
+Load `local-evidence-flow` and read `references/frame.md`; add `references/slice.md` when the work needs executable slices; stay in planning.
 Lightweight: `prd.md` can be enough. Complex: finish `prd.md`, `design.md`, and `implement.md`; ask for review before `task.py start`.
 Multi-deliverable scope: consider a parent task plus independently verifiable child tasks; dependencies must be written in child artifacts, not implied by tree position.
-Inline mode: skip jsonl curation; Phase 2 reads artifacts/specs via `flow-build`.
+Inline mode: skip jsonl curation; Phase 2 reads artifacts/specs via `local-evidence-flow/references/build.md`.
 [/workflow-state:planning-inline]
 
 ### Phase 2: Execute
@@ -235,7 +235,7 @@ Dispatch prompt starts with `Active task: <task path from task.py current>`. Rea
      instead of dispatching sub-agents. -->
 
 [workflow-state:in_progress-inline]
-Flow: `flow-build` -> edit -> `flow-verify` -> `flow-review-ship` -> `update-context` -> commit (Phase 3.4) -> `/trellis:finish-work`.
+Flow: `local-evidence-flow` build -> edit -> verify -> review -> `update-context` -> commit (Phase 3.4) -> `/trellis:finish-work`.
 Do not dispatch implement/check sub-agents in inline mode.
 Read context: `prd.md` -> `design.md if present` -> `implement.md if present`, plus relevant spec/research loaded by skills.
 [/workflow-state:in_progress-inline]
@@ -274,17 +274,17 @@ When a user request matches one of these intents inside an active task, route fi
 
 [Claude Code, Cursor, OpenCode, codex-sub-agent, Kiro, Gemini, Qoder, CodeBuddy, Copilot, Droid, Pi, Oh My Pi, ZCode, Snow, Reasonix, Trae, Grok, Kimi Code]
 
-- Planning or unclear requirements -> `flow-frame-contract`; multi-step planning -> `flow-slice-plan`.
+- Planning or unclear requirements -> `local-evidence-flow/references/frame.md`; multi-step planning -> `references/slice.md`.
 - `in_progress` implementation/check -> dispatch `trellis-implement` / `trellis-check`.
-- Repeated debugging -> `flow-diagnose`; durable knowledge review -> `update-context`.
+- Repeated debugging -> `local-evidence-flow/references/diagnose.md`; durable knowledge review -> `update-context`.
 
 [/Claude Code, Cursor, OpenCode, codex-sub-agent, Kiro, Gemini, Qoder, CodeBuddy, Copilot, Droid, Pi, Oh My Pi, ZCode, Snow, Reasonix, Trae, Grok, Kimi Code]
 
 [codex-inline, Kilo, Antigravity, Devin]
 
-- Planning or unclear requirements -> `flow-frame-contract`; multi-step planning -> `flow-slice-plan`.
-- Before editing -> `flow-build`; after editing -> `flow-verify` and `flow-review-ship`.
-- Repeated debugging -> `flow-diagnose`; durable knowledge review -> `update-context`.
+- Planning or unclear requirements -> `local-evidence-flow/references/frame.md`; multi-step planning -> `references/slice.md`.
+- Before editing -> `local-evidence-flow/references/build.md`; after editing -> `references/verify.md` and `references/review.md`.
+- Repeated debugging -> `local-evidence-flow/references/diagnose.md`; durable knowledge review -> `update-context`.
 
 [/codex-inline, Kilo, Antigravity, Devin]
 
@@ -329,7 +329,7 @@ Skip when `python3 ./.trellis/scripts/task.py current --source` already points t
 
 #### 1.1 Requirement exploration `[required · repeatable]`
 
-Load `flow-frame-contract` and explore requirements with the user. When the work needs multiple ordered deliverables, also load `flow-slice-plan`.
+Load `local-evidence-flow` and read `references/frame.md` to explore requirements with the user. When the work needs multiple ordered deliverables, also read `references/slice.md`.
 
 These workflow skills guide you to:
 - Ask one question at a time
@@ -429,7 +429,7 @@ Skip this step only when both files already have real curated entries.
 
 [codex-inline, Kilo, Antigravity, Devin]
 
-Skip this step. Context is loaded directly by `flow-build` in Phase 2.
+Skip this step. Context is loaded directly from `local-evidence-flow/references/build.md` in Phase 2.
 
 [/codex-inline, Kilo, Antigravity, Devin]
 
@@ -517,7 +517,7 @@ The platform prelude auto-handles the context load requirement:
 
 [codex-inline, Kilo, Antigravity, Devin]
 
-1. Load `flow-build`; read project guidelines and the affected `.trellis/spec/` files before editing
+1. Load `local-evidence-flow` and read `references/build.md`; read project guidelines and the affected `.trellis/spec/` files before editing
 2. Read `{TASK_DIR}/prd.md`, then `design.md` if present, then `implement.md` if present
 3. Consult materials under `{TASK_DIR}/research/`
 4. Implement the code per reviewed artifacts
@@ -545,7 +545,7 @@ The check agent's job:
 
 [codex-inline, Kilo, Antigravity, Devin]
 
-Load `flow-verify`, then use `flow-review-ship` to review the task, project rules, and evidence:
+Load `local-evidence-flow`, read `references/verify.md`, then `references/review.md` to review the task, project rules, and evidence:
 - Spec compliance
 - lint / type-check / tests
 - Cross-layer consistency (when changes span layers)
@@ -570,7 +570,7 @@ Goal: ensure code quality, capture lessons, record the work.
 
 #### 3.2 Debug retrospective `[on demand]`
 
-If this task involved repeated debugging (the same issue was fixed multiple times), load `flow-diagnose` and use its root-cause evidence to:
+If this task involved repeated debugging (the same issue was fixed multiple times), load `local-evidence-flow`, read `references/diagnose.md`, and use its root-cause evidence to:
 - Classify the root cause
 - Explain why earlier fixes failed
 - Propose prevention

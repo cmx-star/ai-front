@@ -6,7 +6,7 @@ The goal is to discover the project's real architecture before writing rules. Do
 
 1. Read the existing `.trellis/spec/` tree and note which files are templates, outdated, or already project-specific.
 2. Inspect package manifests, build scripts, workspace config, and top-level documentation to identify packages and runtime layers.
-3. Use GitNexus for execution flows, module clusters, dependency hubs, and impact-sensitive areas.
+3. Use code-review-graph for execution flows, communities, dependency hubs, and impact-sensitive areas.
 4. Use ABCoder or language-native tooling for exact signatures, types, class boundaries, and implementation examples.
 5. Read representative source and test files directly before turning any finding into a spec rule.
 
@@ -22,18 +22,18 @@ The goal is to discover the project's real architecture before writing rules. Do
 | Configuration | Where do defaults, environment config, generated files, and templates live? |
 | Tests | Which test styles are trusted examples for new work? |
 
-## GitNexus Usage
+## code-review-graph Usage
 
-Start broad, then inspect specific symbols:
+Start with compact repository context, then inspect architecture and specific relationships:
 
 ```text
-gitnexus_query({query: "CLI command execution flow"})
-gitnexus_query({query: "template generation and migration"})
-gitnexus_context({name: "SymbolName"})
-gitnexus_cypher({query: "MATCH (n)-[r]->(m) RETURN n.name, type(r), m.name LIMIT 30"})
+get_minimal_context_tool({task: "bootstrap project coding specs"})
+get_architecture_overview_tool({detail_level: "minimal"})
+semantic_search_nodes_tool({query: "template generation and migration", detail_level: "minimal"})
+query_graph_tool({pattern: "callers_of", target: "SymbolName", detail_level: "minimal"})
 ```
 
-Use GitNexus results to find important files and flows. Do not quote graph output as the final authority until you have checked the relevant source files.
+Use code-review-graph results to find important files and flows. Do not quote graph output as the final authority until you have checked the relevant source files. If the graph reports a stale commit, update or rebuild it before relying on impact results.
 
 ## ABCoder Usage
 

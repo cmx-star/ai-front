@@ -88,7 +88,7 @@ function getTaskStatus(ctx, platformInput = null) {
     (!existsSync(checkJsonl) || hasCuratedJsonlEntry(checkJsonl))
 
   if (taskStatus === "planning" && !hasPrd) {
-    return `Status: PLANNING\nTask: ${taskTitle}\nPresent: ${presentLine}\nNext-Action: Load flow-frame-contract and write prd.md; use flow-slice-plan for multi-step work. Stay in planning.`
+    return `Status: PLANNING\nTask: ${taskTitle}\nPresent: ${presentLine}\nNext-Action: Load local-evidence-flow and read references/frame.md; add references/slice.md for multi-step work. Stay in planning.`
   }
 
   if (taskStatus === "planning") {

@@ -79,7 +79,7 @@ describe("grok collectGrokTemplates", () => {
 
   it("includes private skills under .grok/skills/", () => {
     const files = collectGrokTemplates();
-    expect(files.has(".grok/skills/flow-verify/SKILL.md")).toBe(true);
-    expect(files.has(".grok/skills/flow-build/SKILL.md")).toBe(true);
+    expect(files.has(".grok/skills/local-evidence-flow/SKILL.md")).toBe(true);
+    expect(files.has(".grok/skills/direct-workflow/SKILL.md")).toBe(true);
   });
 });

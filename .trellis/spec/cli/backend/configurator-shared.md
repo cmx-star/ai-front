@@ -157,7 +157,7 @@ export function collectPlatformTemplates(id: AITool): Map<string, string> | unde
 | Platform | Residual | Why a map can't carry it |
 |---|---|---|
 | `claude-code` | `--with-statusline` adds `.claude/hooks/statusline.py` and replaces the `settings.json` entry (`claude.ts:146-153`) | Per-init flag; `collectTemplates` has no parameter, and an entry there would force-install the statusline on projects that opted out |
-| `codex` | `ensureDir(.codex/skills)` (`codex.ts:206`) | An intentionally empty directory — a user extension point with no file in it |
+| `codex` | safe removal of a legacy empty `.codex/skills/` (`codex.ts`) | Non-recursive `rmdirSync` removes only the obsolete empty directory; user content makes the call fail closed and remain untouched |
 | `zcode` | one-shot stderr notice that ZCode does not hot-reload hook config (`zcode.ts:82-88`) | Console output, not a file |
 
 `codex` also post-processes the map with `preserveCodexAgentModelKeys(cwd, files)` before writing. That is a map transform, not a residual: it reads `cwd` so it cannot live in `collectTemplates`, but `update.ts:921` runs the same function over its own rendered map, so the two still agree. Note the ordering — `configureCodex` renders *before* preserving (`codex.ts:197`) so the preserved user keys are grafted onto exactly the bytes update compares against.
@@ -174,15 +174,18 @@ Every row is a build failure, not a runtime one. All live in `test/configurators
 | `collectTemplates` holds a path `configure` doesn't write | "configurePlatform writes collected templates byte-for-byte for every platform" |
 | Contents differ between the two | same test, byte compare |
 | Contents differ only under `setResolvedPythonCommand("python")` | "configurePlatform and collectTemplates agree under Windows python rendering" — the case a macOS/Linux run cannot see, because the rewrite is a no-op there |
-| `configure` creates an empty directory | "created empty directories not named in `CONFIGURE_ONLY_EMPTY_DIRS`" |
+| `configure` creates an empty directory | "created empty directories" |
 | Running `configure` twice changes any byte | "`<id>` is not idempotent" |
 | Platform declared in `SHARED_HOOKS_BY_PLATFORM` but its config template never invokes the hook | `test/templates/shared-hooks.test.ts` — see `platform-integration.md` |
 | Registry entry omits `collectTemplates` | No failure. `collectPlatformTemplates` returns `undefined`, `trellis update` skips the platform, and `getConfiguredPlatforms` can never detect it. Silent, which is why every platform has one today |
 
-Two exemptions exist, both named constants with a comment:
+One exemption exists as a named constant with a comment:
 
 - `CONFIGURE_ONLY_PATHS = {".claude/hooks/statusline.py"}` — opt-in only, kept out of `collectTemplates` on purpose and separately locked by `regression.test.ts` "[statusline-opt-in] statusline.py is not in claude's collected templates". **Known, deliberately unfixed consequence**: init records the file in `.template-hashes.json`, then `pruneOrphanManifestKeys` drops it as an orphan (it is in neither `collectTemplates` nor a migration), so an opted-in user's statusline is frozen after their first `trellis update` and left behind by `trellis uninstall`.
-- `CONFIGURE_ONLY_EMPTY_DIRS = { codex: [".codex/skills"] }` — the one empty directory.
+
+No platform may create an empty directory during configuration. Codex cleans up
+the legacy empty `.codex/skills/` directory after writing templates, but leaves
+the directory untouched as soon as it contains any user file or subdirectory.
 
 ### 5. Good / Base / Bad Cases
 
@@ -197,7 +200,7 @@ When you add or change a platform's file set:
 1. `test/configurators/platforms.test.ts` — the four whole-registry assertions in §4 cover it automatically; they derive the platform list from `PLATFORM_IDS`, so a new platform is covered the moment it is registered. **Do not add a per-platform copy of them.**
 2. `test/templates/<platform>.test.ts` — assert the *content* of what the platform emits (which agents, which commands, correct frontmatter). Assertion point: the resolver output, not the map, so a rename in the map doesn't silently pass.
 3. If the change adds a residual, add a test that exercises it directly — assertion point is the residual's own effect (a directory exists / a file is present / stderr matched), never the file set, which the registry-wide tests already own.
-4. If a path must be exempt from the parity oracle, add it to `CONFIGURE_ONLY_PATHS` or `CONFIGURE_ONLY_EMPTY_DIRS` **with a comment stating why and what the consequence is**. A silently weakened assertion is how the two-description bug survived three releases.
+4. If a path must be exempt from the parity oracle, add it to `CONFIGURE_ONLY_PATHS` **with a comment stating why and what the consequence is**. A silently weakened assertion is how the two-description bug survived three releases. Empty directories are not exempt.
 
 ### 7. Wrong vs Correct
 

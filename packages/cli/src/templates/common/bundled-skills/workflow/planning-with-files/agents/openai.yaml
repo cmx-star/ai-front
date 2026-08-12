@@ -1,4 +1,0 @@
-interface:
-  display_name: "文件化规划"
-  short_description: "使用 Markdown 和状态文件持久化工作计划"
-  default_prompt: "使用 $planning-with-files 为这项工作建立可恢复的文件化计划和进度记录。"

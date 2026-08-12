@@ -444,8 +444,8 @@ describe("collectPlatformTemplates", () => {
     expect(result?.has(".zcode/skills/trellis-finish-work/SKILL.md")).toBe(
       false,
     );
-    expect(result?.has(".zcode/skills/flow-build/SKILL.md")).toBe(true);
-    expect(result?.has(".zcode/skills/flow-verify/SKILL.md")).toBe(true);
+    expect(result?.has(".zcode/skills/direct-workflow/SKILL.md")).toBe(true);
+    expect(result?.has(".zcode/skills/local-evidence-flow/SKILL.md")).toBe(true);
     expect(result?.has(".zcode/commands/trellis/start.md")).toBe(false);
     expect(result?.has(".zcode/agents/trellis-implement.md")).toBe(true);
     expect(result?.has(".zcode/agents/trellis-check.md")).toBe(true);
@@ -463,8 +463,8 @@ describe("collectPlatformTemplates", () => {
     expect(result?.has(".grok/commands/trellis-start.md")).toBe(true);
     expect(result?.has(".grok/commands/trellis-continue.md")).toBe(true);
     expect(result?.has(".grok/commands/trellis/start.md")).toBe(false);
-    expect(result?.has(".grok/skills/flow-verify/SKILL.md")).toBe(true);
-    expect(result?.has(".grok/skills/flow-build/SKILL.md")).toBe(true);
+    expect(result?.has(".grok/skills/local-evidence-flow/SKILL.md")).toBe(true);
+    expect(result?.has(".grok/skills/direct-workflow/SKILL.md")).toBe(true);
     expect(result?.has(".grok/agents/trellis-implement.md")).toBe(true);
     expect(result?.has(".grok/agents/trellis-check.md")).toBe(true);
     expect(result?.has(".grok/agents/trellis-research.md")).toBe(true);
@@ -474,8 +474,8 @@ describe("collectPlatformTemplates", () => {
     const result = collectPlatformTemplates("kimi");
     expect(result).toBeInstanceOf(Map);
     // Shared neutral skills
-    expect(result?.has(".agents/skills/flow-verify/SKILL.md")).toBe(true);
-    expect(result?.has(".agents/skills/flow-build/SKILL.md")).toBe(true);
+    expect(result?.has(".agents/skills/local-evidence-flow/SKILL.md")).toBe(true);
+    expect(result?.has(".agents/skills/direct-workflow/SKILL.md")).toBe(true);
     expect(
       result?.has(".agents/skills/trellis-session-insight/SKILL.md"),
     ).toBe(true);

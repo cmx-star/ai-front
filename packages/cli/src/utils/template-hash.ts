@@ -302,6 +302,13 @@ function collectFiles(cwd: string, dir: string): string[] {
   const entries = fs.readdirSync(fullDir, { withFileTypes: true });
 
   for (const entry of entries) {
+    if (entry.isDirectory() && entry.name === "__pycache__") {
+      continue;
+    }
+    if (entry.isFile() && entry.name.endsWith(".pyc")) {
+      continue;
+    }
+
     const relativePath = path.join(dir, entry.name);
 
     if (shouldExcludeFromHash(relativePath)) {

@@ -273,7 +273,7 @@ def _get_task_status(trellis_dir: Path, hook_input: dict) -> str:
     if not has_prd:
         return (
             f"Status: PLANNING\nTask: {task_title}\nPresent: {present_line}\n"
-            "Next: Load flow-frame-contract and write prd.md; use flow-slice-plan for multi-step work. Stay in planning."
+            "Next: Load local-evidence-flow and read references/frame.md; add references/slice.md for multi-step work. Stay in planning."
         )
 
     if task_status == "planning":

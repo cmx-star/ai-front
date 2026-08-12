@@ -59,3 +59,26 @@ def write_json(path: Path, data: dict) -> bool:
         except OSError:
             pass
         return False
+
+
+def append_text(path: Path, content: str) -> bool:
+    """Append one UTF-8 payload with a single operating-system write.
+
+    ``O_APPEND`` keeps concurrent task sessions from seeking to the same stale
+    offset before writing progress or receipt records. Callers should pass one
+    complete logical record, including its trailing newline.
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = content.encode("utf-8")
+    try:
+        fd = os.open(path, os.O_APPEND | os.O_CREAT | os.O_WRONLY, 0o644)
+    except OSError:
+        return False
+
+    try:
+        written = os.write(fd, payload)
+        return written == len(payload)
+    except OSError:
+        return False
+    finally:
+        os.close(fd)

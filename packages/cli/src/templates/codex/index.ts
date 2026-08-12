@@ -6,8 +6,9 @@
  * (which may be customized).
  *
  * Workflow skills are NOT stored here. They come from templates/common/ and are
- * written to .agents/skills/ as trellis-*, which Codex reads alongside
- * .codex/skills/ (see configurators/codex.ts).
+ * written to .agents/skills/ as trellis-*. Trellis does not create an empty
+ * .codex/skills/ extension directory; any user-owned content already there is
+ * preserved (see configurators/codex.ts).
  *
  * Directory structure:
  *   codex/

@@ -472,6 +472,25 @@ describe("initializeHashes", () => {
     expect(count).toBe(0);
   });
 
+  it("excludes Python cache directories and bytecode files", () => {
+    const scriptsDir = path.join(tmpDir, ".trellis", "scripts");
+    const cacheDir = path.join(scriptsDir, "__pycache__");
+    fs.mkdirSync(cacheDir, { recursive: true });
+    fs.writeFileSync(path.join(scriptsDir, "task.py"), "print('hello')\n");
+    fs.writeFileSync(path.join(scriptsDir, "loose.pyc"), "bytecode");
+    fs.writeFileSync(path.join(cacheDir, "task.cpython-311.pyc"), "bytecode");
+
+    const count = initializeHashes(tmpDir);
+    const hashes = loadHashes(tmpDir);
+
+    expect(hashes).toHaveProperty(".trellis/scripts/task.py");
+    expect(hashes).not.toHaveProperty(".trellis/scripts/loose.pyc");
+    expect(hashes).not.toHaveProperty(
+      ".trellis/scripts/__pycache__/task.cpython-311.pyc",
+    );
+    expect(count).toBe(1);
+  });
+
   it("excludes spec/ directory files from hashing", () => {
     fs.mkdirSync(path.join(tmpDir, ".trellis", "spec", "guides"), { recursive: true });
     fs.mkdirSync(path.join(tmpDir, ".trellis", "spec", "frontend"), { recursive: true });

@@ -109,6 +109,11 @@ export interface PruneOptions {
    * (dry-run, change-analysis passes).
    */
   persist?: boolean;
+  /**
+   * Obsolete managed paths that another update phase still needs as ownership
+   * evidence. They remain in the manifest until that phase completes.
+   */
+  preservePaths?: ReadonlySet<string>;
 }
 
 /**
@@ -130,6 +135,9 @@ export function pruneOrphanManifestKeys(
 ): PruneResult {
   const persist = options.persist ?? true;
   const known = buildKnownKeys(configuredPlatforms);
+  for (const key of options.preservePaths ?? []) {
+    known.add(toPosix(key));
+  }
   const pruned: string[] = [];
   const kept: TemplateHashes = {};
 

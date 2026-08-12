@@ -7,7 +7,6 @@ import {
   getConfigTemplate,
   getHooksConfig,
 } from "../templates/codex/index.js";
-import { ensureDir } from "../utils/file-writer.js";
 import {
   resolvePlaceholders,
   resolveAllAsSkillsNeutral,
@@ -185,8 +184,7 @@ export function collectCodexTemplates(): Map<string, string> {
 }
 
 /**
- * Configure Codex by writing `collectCodexTemplates`, plus the one piece of
- * behavior a `Map<path, content>` cannot carry.
+ * Configure Codex by writing `collectCodexTemplates`.
  */
 export async function configureCodex(cwd: string): Promise<void> {
   // Build map → post-process map → write. Rendered up front so the preserved
@@ -198,12 +196,14 @@ export async function configureCodex(cwd: string): Promise<void> {
   preserveCodexAgentModelKeys(cwd, files);
   await writeTemplateMap(cwd, files);
 
-  // RESIDUAL — not expressible as a path→content pair: a directory with no
-  // files in it. Trellis ships no Codex-specific skills (the workflow skills
-  // all land in .agents/skills/, which Codex reads too), but users need the
-  // conventional place for their own, and manifest-prune.ts treats
-  // `.codex/skills/<custom>/` as user-owned data the manifest must not claim.
-  ensureDir(path.join(cwd, ".codex", "skills"));
+  // Older Trellis versions created this empty extension directory. Remove it
+  // only when it is still empty; non-recursive rmdir preserves every user file
+  // or custom skill directory without needing to classify its ownership.
+  try {
+    fs.rmdirSync(path.join(cwd, ".codex", "skills"));
+  } catch {
+    // Missing or non-empty means there is nothing safe to clean up.
+  }
 
   // NOTE: Codex hooks require `features.hooks = true` in the user's
   // ~/.codex/config.toml (Codex 0.129+). The legacy `features.codex_hooks = true`

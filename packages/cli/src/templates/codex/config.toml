@@ -37,3 +37,9 @@ project_doc_fallback_filenames = ["AGENTS.md"]
 # (this file) takes precedence over user-level `~/.codex/config.toml`.
 [agents]
 max_depth = 1
+
+# Project-local code graph. Relative paths keep parallel repositories isolated.
+[mcp_servers.code-review-graph]
+command = "uvx"
+args = ["code-review-graph", "serve", "--repo", "."]
+cwd = "."
