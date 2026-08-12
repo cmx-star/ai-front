@@ -13,13 +13,18 @@ import {
 } from "../commands/workflow.js";
 import { registerChannelCommand } from "../commands/channel/index.js";
 import { DIR_NAMES } from "../constants/paths.js";
-import { PACKAGE_NAME, VERSION } from "../constants/version.js";
+import {
+  CLI_COMMAND,
+  CLI_DISPLAY_NAME,
+  PACKAGE_NAME,
+  VERSION,
+} from "../constants/version.js";
 import { compareVersions } from "../utils/compare-versions.js";
 import { getConfiguredPlatforms } from "../configurators/index.js";
 import { AI_TOOLS } from "../types/ai-tools.js";
 
 // Re-export for backwards compatibility (consumers should prefer constants/version.js)
-export { VERSION, PACKAGE_NAME };
+export { CLI_COMMAND, CLI_DISPLAY_NAME, VERSION, PACKAGE_NAME };
 
 /**
  * Check if a Trellis update is available (compare project version with CLI version)
@@ -40,7 +45,7 @@ function checkForUpdates(cwd: string): void {
         `\n⚠️  Trellis update available: ${projectVersion} → ${cliVersion}`,
       ),
     );
-    console.log(chalk.gray(`   Run: trellis update\n`));
+    console.log(chalk.gray(`   Run: ${CLI_COMMAND} update\n`));
   } else if (comparison < 0) {
     // CLI is older than project - CLI needs updating
     console.log(
@@ -48,7 +53,7 @@ function checkForUpdates(cwd: string): void {
         `\n⚠️  Your CLI (${cliVersion}) is older than project (${projectVersion})`,
       ),
     );
-    console.log(chalk.gray(`   Run: trellis upgrade\n`));
+    console.log(chalk.gray(`   Run: ${CLI_COMMAND} upgrade\n`));
   }
 }
 
@@ -61,7 +66,7 @@ if (fs.existsSync(path.join(cwd, DIR_NAMES.WORKFLOW))) {
 const program = new Command();
 
 program
-  .name("trellis")
+  .name(CLI_COMMAND)
   .description(
     "AI-assisted development workflow framework for Cursor, Claude Code and more",
   )
@@ -69,7 +74,7 @@ program
 
 program
   .command("init")
-  .description("Initialize trellis in the current project")
+  .description(`Initialize ${CLI_DISPLAY_NAME} in the current project`)
   .option("--cursor", "Include Cursor commands")
   .option("--claude", "Include Claude Code commands")
   .option("--opencode", "Include OpenCode commands")
@@ -153,7 +158,9 @@ program
 
 program
   .command("update")
-  .description("Update trellis configuration and commands to latest version")
+  .description(
+    `Update ${CLI_DISPLAY_NAME} configuration and commands to latest version`,
+  )
   .option("--dry-run", "Preview changes without applying them")
   .option("-f, --force", "Overwrite all changed files without asking")
   .option("-s, --skip-all", "Skip all changed files without asking")
@@ -184,7 +191,7 @@ program
 
 program
   .command("upgrade")
-  .description("Upgrade the global Trellis CLI package")
+  .description(`Upgrade the global ${CLI_DISPLAY_NAME} CLI package`)
   .option(
     "--tag <tag>",
     "npm dist-tag or version to install (default follows current channel: latest, beta, or rc)",
@@ -236,7 +243,7 @@ program
 program
   .command("mem")
   .description(
-    "Search/recall AI conversation history across Claude Code, Codex, OpenCode, Pi (run 'trellis mem help' for subcommands and flags)",
+    `Search/recall AI conversation history across Claude Code, Codex, OpenCode, Pi (run '${CLI_COMMAND} mem help' for subcommands and flags)`,
   )
   .allowUnknownOption(true)
   .helpOption(false)

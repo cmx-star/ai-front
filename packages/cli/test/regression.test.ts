@@ -26,6 +26,7 @@ import {
   hasPendingMigrations,
 } from "../src/migrations/index.js";
 import { isManagedPath } from "../src/configurators/index.js";
+import { replacePythonCommandLiterals } from "../src/configurators/shared.js";
 import { AI_TOOLS } from "../src/types/ai-tools.js";
 import { PATHS } from "../src/constants/paths.js";
 import {
@@ -574,7 +575,11 @@ describe("regression: is_within_tasks_dir archive boundary (issue #428)", () => 
     for (const [relativePath, content] of getAllScripts()) {
       const absPath = path.join(scriptsDir, relativePath);
       fs.mkdirSync(path.dirname(absPath), { recursive: true });
-      fs.writeFileSync(absPath, content, "utf-8");
+      fs.writeFileSync(
+        absPath,
+        replacePythonCommandLiterals(content),
+        "utf-8",
+      );
     }
     fs.mkdirSync(path.join(tmpDir, ".trellis", "tasks", "archive"), {
       recursive: true,
@@ -1191,7 +1196,11 @@ describe("regression: agent-session Trellis update hint", () => {
     for (const [relativePath, content] of getAllScripts()) {
       const absPath = path.join(scriptsDir, relativePath);
       fs.mkdirSync(path.dirname(absPath), { recursive: true });
-      fs.writeFileSync(absPath, content, "utf-8");
+      fs.writeFileSync(
+        absPath,
+        replacePythonCommandLiterals(content),
+        "utf-8",
+      );
     }
     fs.mkdirSync(path.join(tmpDir, ".trellis", "tasks"), { recursive: true });
     fs.writeFileSync(
@@ -1256,8 +1265,8 @@ describe("regression: agent-session Trellis update hint", () => {
     );
 
     expect(output).toContain("Trellis update available: 0.5.0 -> 0.5.9");
-    expect(output).toContain("run trellis update");
-    expect(output).not.toContain("run trellis upgrade");
+    expect(output).toContain("run usrTerills update");
+    expect(output).not.toContain("run usrTerills upgrade");
     expect(output).toContain("SESSION CONTEXT");
   });
 
@@ -1354,7 +1363,11 @@ describe("regression: issue #252 polyrepo Git context", () => {
     for (const [relativePath, content] of getAllScripts()) {
       const absPath = path.join(scriptsDir, relativePath);
       fs.mkdirSync(path.dirname(absPath), { recursive: true });
-      fs.writeFileSync(absPath, content, "utf-8");
+      fs.writeFileSync(
+        absPath,
+        replacePythonCommandLiterals(content),
+        "utf-8",
+      );
     }
     fs.mkdirSync(path.join(tmpDir, ".trellis", "tasks"), { recursive: true });
     fs.mkdirSync(path.join(tmpDir, ".trellis", "workspace", "test-dev"), {
@@ -1638,7 +1651,11 @@ describe("regression: current-task path normalization", () => {
     for (const [relativePath, content] of getAllScripts()) {
       const absPath = path.join(scriptsDir, relativePath);
       fs.mkdirSync(path.dirname(absPath), { recursive: true });
-      fs.writeFileSync(absPath, content, "utf-8");
+      fs.writeFileSync(
+        absPath,
+        replacePythonCommandLiterals(content),
+        "utf-8",
+      );
     }
   }
 
@@ -3524,7 +3541,7 @@ print(json.dumps({
   function writeFakeTrellisCli(body: string): NodeJS.ProcessEnv {
     const binDir = path.join(tmpDir, "fake-bin");
     fs.mkdirSync(binDir, { recursive: true });
-    const shimPath = path.join(binDir, "trellis");
+    const shimPath = path.join(binDir, "usrTerills");
     fs.writeFileSync(shimPath, `#!/bin/sh\n${body}`, "utf-8");
     fs.chmodSync(shimPath, 0o755);
     return {
@@ -3616,7 +3633,7 @@ print(json.dumps({
       // Inside the notice, not merely somewhere in the payload: a hint the
       // assistant is not told to say out loud never reaches the maintainer.
       expect(firstReplyNotice(context)).toContain(
-        "Trellis update available: 0.5.0 -> 0.5.9, run trellis update",
+        "Trellis update available: 0.5.0 -> 0.5.9, run usrTerills update",
       );
       expect(firstReplyNotice(context)).toContain(
         "on its own line in that same reply",

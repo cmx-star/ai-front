@@ -16,6 +16,7 @@
 
 import { realpathSync } from "node:fs";
 import * as os from "node:os";
+import { CLI_COMMAND, CLI_DISPLAY_NAME } from "../constants/version.js";
 
 /**
  * Returns true if `process.cwd()` is exactly the user's home directory.
@@ -49,11 +50,11 @@ export function isCwdHomedir(): boolean {
  */
 export function homedirGuardMessage(commandName: "init" | "uninstall"): string {
   return (
-    `✗ Refusing to run \`trellis ${commandName}\` in your home directory.\n\n` +
-    `Trellis manages platform config dirs like .claude/, .codex/, .opencode/, which\n` +
+    `✗ Refusing to run \`${CLI_COMMAND} ${commandName}\` in your home directory.\n\n` +
+    `${CLI_DISPLAY_NAME} manages platform config dirs like .claude/, .codex/, .opencode/, which\n` +
     `in your home directory also contain runtime data from those CLIs (chat history,\n` +
     `session JSONLs, caches). Running here can wipe that data.\n\n` +
-    `Run trellis from your project directory instead. If you really want to run in\n` +
+    `Run ${CLI_COMMAND} from your project directory instead. If you really want to run in\n` +
     `$HOME, set TRELLIS_ALLOW_HOMEDIR=1.`
   );
 }

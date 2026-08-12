@@ -1,14 +1,12 @@
 {
-  "name": "@mindfoldhq/trellis",
+  "name": "@cmx1996/usr-terills",
   "version": "0.6.14",
-  "description": "AI capabilities grow like ivy — Trellis provides the structure to guide them along a disciplined path",
+  "description": "公司前端项目的 AI 工程化初始化、规范、任务留痕与多平台协作 CLI",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "bin": {
-    "trellis": "./bin/trellis.js",
-    "tl": "./bin/trellis.js",
-    "usrfrontend": "./bin/trellis.js"
+    "usrTerills": "./bin/trellis.js"
   },
   "publishConfig": {
     "access": "public"
@@ -29,13 +27,9 @@
     "typecheck": "tsc --noEmit",
     "lint:py": "basedpyright",
     "lint:all": "pnpm lint && pnpm lint:py",
-    "prepublishOnly": "pnpm test && pnpm run build && cp ../../README.md ../../LICENSE .",
-    "release": "node scripts/release.js patch",
-    "release:minor": "node scripts/release.js minor",
-    "release:major": "node scripts/release.js major",
-    "release:beta": "node scripts/release.js beta",
-    "release:rc": "node scripts/release.js rc",
-    "release:promote": "node scripts/release.js promote",
+    "brand:check": "node scripts/check-brand.js",
+    "prepack": "pnpm run brand:check && pnpm run build && cp ../../README.md ../../LICENSE .",
+    "prepublishOnly": "pnpm test && pnpm run lint && pnpm run typecheck",
     "manifest": "node scripts/create-manifest.js"
   },
   "keywords": [
@@ -50,7 +44,7 @@
     "memory",
     "trellis"
   ],
-  "author": "Mindfold LLC",
+  "author": "cmx1996",
   "license": "AGPL-3.0-only",
   "dependencies": {
     "@mindfoldhq/trellis-core": "workspace:*",
@@ -79,6 +73,7 @@
     "node": ">=18.17.0"
   },
   "files": [
+    "brand.config.json",
     "dist",
     "bin",
     "README.md",
@@ -86,6 +81,6 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/mindfold-ai/trellis.git"
+    "url": "https://github.com/cmx-star/ai-front.git"
   }
 }

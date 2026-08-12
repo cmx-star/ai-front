@@ -331,7 +331,7 @@ def _resolve_update_hint(trellis_dir: Path, context_key: str | None) -> str | No
 
     Throttling lives there: the first SessionStart of a session writes a marker
     under `.trellis/.runtime/`, and later ones (clear, compact) return without
-    spawning `trellis --version`. The resolved `context_key` is passed through so
+    spawning the configured CLI's `--version` command. The resolved `context_key` is passed through so
     the marker is scoped to the same session identity the rest of the hook uses,
     rather than session_context's environment-only fallback.
 

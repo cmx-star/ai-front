@@ -64,6 +64,8 @@ web_modules/
 
 # Output of 'npm pack'
 *.tgz
+packages/cli/README.md
+packages/cli/LICENSE
 
 # Yarn Integrity file
 .yarn-integrity

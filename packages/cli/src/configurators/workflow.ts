@@ -155,7 +155,7 @@ export async function createWorkflowStructure(
   // Copy config.yaml from templates
   await writeFile(
     path.join(cwd, DIR_NAMES.WORKFLOW, "config.yaml"),
-    configYamlTemplate,
+    replacePythonCommandLiterals(configYamlTemplate),
   );
 
   // Ensure project-root .gitattributes carries the journal merge=union rule
@@ -170,7 +170,10 @@ export async function createWorkflowStructure(
   // --template`.
   ensureDir(path.join(cwd, PATHS.AGENTS));
   for (const [agentFile, content] of getAllAgents()) {
-    await writeFile(path.join(cwd, PATHS.AGENTS, agentFile), content);
+    await writeFile(
+      path.join(cwd, PATHS.AGENTS, agentFile),
+      replacePythonCommandLiterals(content),
+    );
   }
 
   // Create workspace/ with index.md

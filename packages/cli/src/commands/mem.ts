@@ -17,6 +17,7 @@
 
 import * as os from "node:os";
 import * as path from "node:path";
+import { CLI_COMMAND } from "../constants/version.js";
 
 import {
   extractMemDialogue,
@@ -133,7 +134,7 @@ function warnOpencodeUnavailable(): void {
   if (opencodeWarned) return;
   opencodeWarned = true;
   process.stderr.write(
-    "⚠️  tl mem: OpenCode platform reader is temporarily unavailable in this build.\n" +
+    `⚠️  ${CLI_COMMAND} mem: OpenCode platform reader is temporarily unavailable in this build.\n` +
       "    OpenCode 1.2+ moved to SQLite; the native dependency was reverted in\n" +
       "    0.6.0-beta.4 due to install failures. Re-enabled in a future release.\n",
   );
@@ -481,7 +482,7 @@ function cmdExtract(argv: Argv): void {
 }
 
 function cmdHelp(): void {
-  console.log(`trellis mem — list/search Claude/Codex/Grok/OpenCode/Pi/ZCode sessions
+  console.log(`${CLI_COMMAND} mem — list/search Claude/Codex/Grok/OpenCode/Pi/ZCode sessions
 
 commands:
   list                          list sessions (default if no command)
@@ -511,11 +512,11 @@ flags:
   --help, -h                             show this help
 
 examples:
-  trellis mem list
-  trellis mem list --global --platform claude --since 2026-04-01
-  trellis mem search "session insight" --global
-  trellis mem extract 5842592d --grep memory
-  trellis mem extract 5842592d --phase brainstorm
+  ${CLI_COMMAND} mem list
+  ${CLI_COMMAND} mem list --global --platform claude --since 2026-04-01
+  ${CLI_COMMAND} mem search "session insight" --global
+  ${CLI_COMMAND} mem extract 5842592d --grep memory
+  ${CLI_COMMAND} mem extract 5842592d --phase brainstorm
 `);
 }
 

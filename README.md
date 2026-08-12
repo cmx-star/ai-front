@@ -1,149 +1,148 @@
-<p align="center">
-<picture>
-<source srcset="assets/trellis.png" media="(prefers-color-scheme: dark)">
-<source srcset="assets/trellis.png" media="(prefers-color-scheme: light)">
-<img src="assets/trellis.png" alt="Trellis Logo" width="500" style="image-rendering: -webkit-optimize-contrast; image-rendering: crisp-edges;">
-</picture>
-</p>
+# UsrTerills
 
-<p align="center">
-<strong>An out-of-the-box engineering framework for AI coding.</strong><br/>
-<sub>AI writes code fast, but every session it starts from scratch — no memory of your project, your conventions, or your team's requirements. Trellis persists specs, tasks, and memory into your repo, so any coding agent works to your engineering standards.</sub>
-</p>
+`UsrTerills` 是基于 Trellis 改造的公司 AI 前端工程化 CLI。它把项目规范、任务留痕、平台配置、Hook、Agent 和项目级 Skill 安装到业务仓库中，让不同 AI 编程工具共享同一套项目事实与开发约束。
 
-<p align="center">
-<a href="./README_CN.md">简体中文</a> •
-<a href="https://docs.trytrellis.app/">Docs</a> •
-<a href="https://docs.trytrellis.app/start/install-and-first-task">Quick Start</a> •
-<a href="https://docs.trytrellis.app/advanced/multi-platform">Supported Platforms</a> •
-<a href="https://docs.trytrellis.app/start/real-world-scenarios">Use Cases</a>
-</p>
+内部运行目录继续使用 `.trellis/`，已有 migration、Task schema 和 `trellis-*` 能力名称保持兼容；终端命令使用精确大小写的 `usrTerills`。
 
-<p align="center">
-<a href="https://www.npmjs.com/package/@mindfoldhq/trellis"><img src="https://img.shields.io/npm/v/@mindfoldhq/trellis.svg?style=flat-square&color=2563eb" alt="npm version" /></a>
-<a href="https://www.npmjs.com/package/@mindfoldhq/trellis"><img src="https://img.shields.io/npm/dw/@mindfoldhq/trellis?style=flat-square&color=cb3837&label=downloads" alt="npm downloads" /></a>
-<a href="https://github.com/mindfold-ai/Trellis/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-16a34a.svg?style=flat-square" alt="license" /></a>
-<a href="https://github.com/mindfold-ai/Trellis/stargazers"><img src="https://img.shields.io/github/stars/mindfold-ai/Trellis?style=flat-square&color=eab308" alt="stars" /></a>
-<a href="https://docs.trytrellis.app/"><img src="https://img.shields.io/badge/docs-trytrellis.app-0f766e?style=flat-square" alt="docs" /></a>
-<a href="https://discord.com/invite/tWcCZ3aRHc"><img src="https://img.shields.io/badge/Discord-Join-5865F2?style=flat-square&logo=discord&logoColor=white" alt="Discord" /></a>
-<a href="https://github.com/mindfold-ai/Trellis/issues"><img src="https://img.shields.io/github/issues/mindfold-ai/Trellis?style=flat-square&color=e67e22" alt="open issues" /></a>
-<a href="https://github.com/mindfold-ai/Trellis/pulls"><img src="https://img.shields.io/github/issues-pr/mindfold-ai/Trellis?style=flat-square&color=9b59b6" alt="open PRs" /></a>
-<a href="https://deepwiki.com/mindfold-ai/Trellis"><img src="https://img.shields.io/badge/Ask-DeepWiki-blue?style=flat-square" alt="Ask DeepWiki" /></a>
-<a href="https://chatgpt.com/?q=Explain+the+project+mindfold-ai/Trellis+on+GitHub"><img src="https://img.shields.io/badge/Ask-ChatGPT-74aa9c?style=flat-square&logo=openai&logoColor=white" alt="Ask ChatGPT" /></a>
-</p>
+## 安装
 
-<p align="center">
-<img src="assets/trellis-demo.gif" alt="Trellis workflow demo" width="100%">
-</p>
+前置环境：
 
-## Why Trellis?
+- Node.js `>=18.17.0`
+- Python `>=3.9`
 
-| Capability | What it changes |
-| --- | --- |
-| **Auto-injected specs** | Write conventions once in `.trellis/spec/`, then let Trellis inject the relevant context into each session instead of repeating yourself. |
-| **Task-centered workflow** | Keep PRDs, implementation context, review context, and task status in `.trellis/tasks/` so AI work stays structured. |
-| **Project memory** | Journals in `.trellis/workspace/` preserve what happened last time, so each new session starts with real context. |
-| **Team-shared standards** | Specs live in the repo, so one person's hard-won workflow or rule can benefit the whole team. |
-| **Multi-platform setup** | Bring the same Trellis structure to 21 AI coding platforms instead of rebuilding your workflow per tool. |
-
-## Prerequisites:
-
-- **Node.js** >= 18
-- **Python** >= 3.9
-
-## Quick Start
+测试发布阶段安装：
 
 ```bash
-# 1. Install Trellis
-npm install -g @mindfoldhq/trellis@latest
-
-# 2. Initialize in your repo
-trellis init -u your-name
-
-# 3. Or initialize with the platforms you actually use
-trellis init --cursor --opencode --codex -u your-name
+npm install -g @cmx1996/usr-terills@next
+usrTerills --version
 ```
 
-See the [Quick Start](https://docs.trytrellis.app/start/install-and-first-task) and [Supported Platforms](https://docs.trytrellis.app/advanced/multi-platform) guides for setup details.
+正式发布切换到 `latest` 后，将安装命令中的 `@next` 改为 `@latest`。
 
-## How to Use
+## 在公司项目中使用
 
-The workflow is simple:
+进入业务项目根目录，根据团队实际使用的平台初始化：
 
-1. **Describe what you want** in natural language.
-2. **Brainstorm** with the AI one question at a time until the PRD is clear, then implementation begins.
-3. **Let it run** — the AI calls Trellis Implement and auto-checks the result against specs, lint, type-check, and tests.
-4. **Type `/trellis:finish-work`** when the work is done or the session context fills up. Trellis archives the task and updates journals.
+```bash
+usrTerills init --codex --claude --cursor -u your-name
+```
 
-## How It Works
+只使用 Codex 时：
 
-Trellis runs a 4-phase loop with auto-invoked skills and sub-agents:
+```bash
+usrTerills init --codex -u your-name
+```
 
-1. **Plan** — `trellis-brainstorm` walks through requirements one question at a time and writes `prd.md`. Research-heavy items go to a `trellis-research` sub-agent. The result is curated specs + research files referenced from `implement.jsonl` / `check.jsonl`.
-2. **Implement** — a `trellis-implement` sub-agent writes code from the PRD with the curated context auto-injected, no git commit.
-3. **Verify** — a `trellis-check` sub-agent reviews the diff against specs and runs lint, type-check, and tests, self-fixing where it can.
-4. **Finish** — a final check runs, then `trellis-update-spec` promotes new learnings back into `.trellis/spec/` so the next session starts smarter.
+初始化会生成或维护：
 
-## Resources
+```text
+.trellis/                 项目规范、Task、工作日志、脚本、Agent 与版本状态
+AGENTS.md                 跨平台项目入口规则
+.<platform>/              对应 AI 工具的 Skill、Hook、命令或配置
+.code-review-graph/       项目级代码图谱索引
+```
 
-| Need                            | Link                                                                           |
-| ------------------------------- | ------------------------------------------------------------------------------ |
-| Install Trellis in a repo       | [Quick Start](https://docs.trytrellis.app/start/install-and-first-task)        |
-| Understand platform differences | [Supported Platforms](https://docs.trytrellis.app/advanced/multi-platform)     |
-| See the workflow in practice    | [Real-World Scenarios](https://docs.trytrellis.app/start/real-world-scenarios) |
-| Start from spec templates       | [Spec Templates](https://docs.trytrellis.app/templates/specs-index)            |
-| Track releases                  | [Changelog](https://docs.trytrellis.app/changelog)                             |
+常用命令：
 
-## FAQ
+```bash
+usrTerills update --dry-run
+usrTerills update
+usrTerills workflow --list
+usrTerills mem search "关键词"
+usrTerills platforms
+usrTerills upgrade
+```
 
-<details>
-<summary><strong>How is Trellis different from <code>CLAUDE.md</code>, <code>AGENTS.md</code>, or <code>.cursorrules</code>?</strong></summary>
+`init` 可以重复执行。`update` 使用 `.trellis/.template-hashes.json` 区分 CLI 管理内容和用户修改，不会默认覆盖已修改文件。
 
-Those files are useful entry points, but they tend to become monolithic. Trellis adds scoped specs, task PRDs, workflow gates, workspace memory, and platform-aware generated files around them.
+## Skill、Hook 与 Agent
 
-</details>
+| 能力 | 职责 | 团队如何维护 |
+| --- | --- | --- |
+| Skill | 告诉 AI 在什么场景使用什么方法、读取哪些参考文件 | 通用项目能力由 CLI 分发；业务专属能力放项目本地 Skill |
+| Hook | 在会话开始、提示提交、命令执行等时机注入项目状态或执行保护 | 由 `init/update` 按平台安装，配置集中在 `.trellis/config.yaml` |
+| Agent | 定义可独立执行实现、检查等工作的角色和约束 | 项目级运行时定义位于 `.trellis/agents/` |
+| Spec | 保存可核验的编码约束、目录规则、测试命令与验收标准 | 团队评审后提交到 `.trellis/spec/` |
+| Task | 保存当前需求、设计、实施切片、进度和验证 receipt | 位于 `.trellis/tasks/<task>/`，面向人的 Markdown 默认中文 |
 
-<details>
-<summary><strong>Is Trellis only for Claude Code?</strong></summary>
+默认随 CLI 分发的项目级 Skill：
 
-No. Trellis is a project layer that works across multiple coding agents and IDEs.
+```text
+subagent-workflow
+github-community
+portable-interaction-output
+trellis-session-insight
+trellis-spec-bootstrap
+update-context
+direct-workflow
+local-evidence-flow
+```
 
-</details>
+Vue、中文表达、公司 Git、产品版本兼容等个人或组织级 Skill 不随项目 CLI 重复安装，应继续放在用户级 Skill 目录中。
 
-<details>
-<summary><strong>Is Trellis for solo developers or teams?</strong></summary>
+## 两个项目并行开发
 
-Both. Solo developers use it for memory and repeatable workflow. Teams get the larger benefit: shared standards, task boundaries, reviewable context, and platform portability.
+Hook 和 Task 状态均以项目根目录为边界。两个项目分别执行 `usrTerills init` 后，各自使用自己的 `.trellis/`、平台配置和 `.code-review-graph/`，不会共享项目 Task 或模板 hash。
 
-</details>
+跨项目共享的是 npm CLI 和用户级 Skill。并行开发时仍需遵守以下边界：
 
-<details>
-<summary><strong>Do I have to write every spec file manually?</strong></summary>
+- 不要让两个进程同时写同一个项目的同一个 Task。
+- 同一项目并行实施使用不同 worktree/workspace，并划分不重叠的写入范围。
+- `.trellis/.runtime/`、备份、缓存、图谱索引等运行文件按项目 `.gitignore` 管理。
 
-No. Many teams start by letting AI draft specs from existing code and then tighten the important parts by hand. Trellis works best when you keep the high-signal rules explicit and versioned.
+## 前端同事需要提供什么
 
-</details>
+AI 前端编程规范必须基于真实项目证据。前端同事至少需要提供以下内容，缺失项应明确标记为“暂无约定”，不要由 AI 猜测：
 
-<details>
-<summary><strong>Can teams use this without constant conflicts?</strong></summary>
+| 类别 | 需要的证据 |
+| --- | --- |
+| 技术栈 | `package.json`、lockfile、Node/package manager 版本、Vue/React 版本、构建工具 |
+| 标准命令 | 安装、开发、lint、typecheck、单测、E2E、构建和发布命令 |
+| 目录边界 | 页面、组件、composable/hook、store、API、类型、样式、测试与静态资源目录职责 |
+| UI 规范 | Figma 链接或截图、设计 token、组件库、主题、图标库、响应式断点、浏览器范围 |
+| 数据契约 | API 文档、错误码、鉴权、分页、时区、金额精度、空值和兼容策略 |
+| 状态与路由 | Router/Store 约定、权限守卫、缓存、页面生命周期和跨页面状态规则 |
+| 质量门禁 | ESLint/Prettier/Stylelint 配置、测试范围、覆盖要求、CI 必过项 |
+| 产品差异 | 私有部署、公有云、中性品牌、海外版、功能开关与外部服务可用性 |
+| Git 与发布 | 实际分支模型、提交规范、合并要求、环境、Tag、回滚和 Hotfix 流程 |
+| 历史问题 | 高频 Bug、兼容事故、禁止模式、性能瓶颈和已验证解决方案 |
 
-Yes. Personal workspace journals stay separate per developer, while shared specs and tasks stay in the repo where they can be reviewed and improved like any other project artifact.
+推荐先让 `trellis-spec-bootstrap` 基于源码和配置生成 `.trellis/spec/` 初稿，再由前端负责人逐条确认。规范应写成可检查的触发条件、动作和验收结果，例如明确“修改公共组件后运行什么命令”，而不是只写“遵循最佳实践”。
 
-</details>
+## CLI 品牌与发布
 
-## Star History
+品牌配置唯一入口：
 
-[![Star History Chart](https://api.star-history.com/svg?repos=mindfold-ai/Trellis&type=Date)](https://star-history.com/#mindfold-ai/Trellis&Date)
+```text
+packages/cli/brand.config.json
+```
 
-## Community & Resources
+一键修改包名、命令名、显示名和发布通道：
 
-- [Official Docs](https://docs.trytrellis.app/)
-- [GitHub Issues](https://github.com/mindfold-ai/Trellis/issues)
-- [Discord](https://discord.com/invite/tWcCZ3aRHc)
-- [Tech Blog](https://docs.trytrellis.app/blog)
+```bash
+pnpm brand --package @cmx1996/usr-terills --command usrTerills --display-name UsrTerills --tag next
+pnpm brand:check
+```
 
-<p align="center">
-<a href="https://github.com/mindfold-ai/Trellis">Official Repository</a> •
-<a href="https://github.com/mindfold-ai/Trellis/blob/main/LICENSE">AGPL-3.0 License</a> •
-Built by <a href="https://github.com/mindfold-ai">Mindfold</a>
-</p>
+该命令同步 `packages/cli/package.json` 的 `name` 与 `bin`。新生成的 CLI 帮助、Hook、Skill 和模板命令从品牌配置读取，不需要全仓替换；`.trellis/`、migration 和内部协议名不会被重命名。
+
+本地打包与安装测试：
+
+```bash
+pnpm build
+pnpm pack:cli
+```
+
+npm 发布：
+
+```bash
+npm whoami
+pnpm publish:package
+```
+
+`publish:package` 只发布公司 CLI，dist-tag 读取 `brand.config.json`。`@mindfoldhq/trellis-core` 继续作为公开运行依赖，不随公司 CLI 重复发布。
+
+## 许可与来源
+
+本项目基于 Trellis 修改并继续使用 `AGPL-3.0-only` 许可证。内部改造不会把 npm 包冒充为上游 `@mindfoldhq/trellis`。

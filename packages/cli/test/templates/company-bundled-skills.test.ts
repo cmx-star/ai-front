@@ -173,15 +173,15 @@ describe("company bundled skills", () => {
   });
 });
 
-describe("usrfrontend CLI alias", () => {
-  it("uses the same executable as trellis and tl", () => {
+describe("configured CLI binary", () => {
+  it("only exposes the configured usrTerills command", () => {
     const packageJson = JSON.parse(
       fs.readFileSync(path.join(cliRoot, "package.json"), "utf-8"),
     ) as { bin?: Record<string, string>; files?: string[] };
 
-    expect(packageJson.bin?.usrfrontend).toBe("./bin/trellis.js");
-    expect(packageJson.bin?.usrfrontend).toBe(packageJson.bin?.trellis);
-    expect(packageJson.bin?.usrfrontend).toBe(packageJson.bin?.tl);
+    expect(packageJson.bin).toEqual({
+      usrTerills: "./bin/trellis.js",
+    });
     expect(packageJson.files).not.toContain("THIRD_PARTY_NOTICES.md");
   });
 });

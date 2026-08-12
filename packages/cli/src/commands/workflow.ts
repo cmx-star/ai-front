@@ -24,6 +24,7 @@ import chalk from "chalk";
 import inquirer from "inquirer";
 
 import { DIR_NAMES, PATHS } from "../constants/paths.js";
+import { CLI_COMMAND } from "../constants/version.js";
 import { collectMissingAgents } from "../utils/agent-refs.js";
 import { replacePythonCommandLiterals } from "../configurators/shared.js";
 import {
@@ -244,7 +245,7 @@ export async function runWorkflowCommand(
   const cwd = process.cwd();
   if (!fs.existsSync(path.join(cwd, DIR_NAMES.WORKFLOW))) {
     throw new WorkflowCommandError(
-      "No .trellis/ directory found. Run `trellis init` first.",
+      `No .trellis/ directory found. Run \`${CLI_COMMAND} init\` first.`,
     );
   }
 
@@ -311,7 +312,7 @@ function warnAboutMissingAgents(cwd: string, workflowContent: string): void {
       `\n⚠ The selected workflow references .trellis/agents/{${missing.join(",")}}.md, but those files are not on disk.\n`,
     ) +
       chalk.yellow(
-        `  Run \`trellis update\` to backfill the bundled agent definitions, or create them under ${PATHS.AGENTS}/.\n`,
+        `  Run \`${CLI_COMMAND} update\` to backfill the bundled agent definitions, or create them under ${PATHS.AGENTS}/.\n`,
       ),
   );
 }

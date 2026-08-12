@@ -610,7 +610,11 @@ describe("update() integration", () => {
       result.indexOf("<!-- TRELLIS:START -->"),
     );
     // Tail equals the canonical template (force-applied managed block).
-    expect(result.endsWith(templateContent.trimEnd() + "\n")).toBe(true);
+    expect(
+      result.endsWith(
+        replacePythonCommandLiterals(templateContent).trimEnd() + "\n",
+      ),
+    ).toBe(true);
   });
 
   it("#4e appends Trellis Copilot guidance to existing repo instructions", async () => {

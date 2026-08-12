@@ -6,6 +6,11 @@
  */
 
 import type { TemplateContext } from "../types/ai-tools.js";
+import {
+  CLI_COMMAND,
+  CLI_DISPLAY_NAME,
+  PACKAGE_NAME,
+} from "../constants/version.js";
 
 /**
  * Per-platform configure options threaded from `trellis init` flags.
@@ -76,14 +81,27 @@ export function getPythonCommandForPlatform(
  * Idempotent: running it twice produces the same result.
  */
 export function replacePythonCommandLiterals(content: string): string {
+  const branded = replaceBrandPlaceholders(content);
   const target = getPythonCommandForPlatform();
-  if (target === "python3") return content;
-  return content
+  if (target === "python3") return branded;
+  return branded
     .split("\n")
     .map((line) =>
       line.startsWith("#!") ? line : line.replaceAll("python3", target),
     )
     .join("\n");
+}
+
+/** Resolve CLI branding shared by every generated platform file. */
+export function replaceBrandPlaceholders(content: string): string {
+  return content
+    .replaceAll("{{CLI_COMMAND}}", CLI_COMMAND)
+    .replaceAll("{{CLI_DISPLAY_NAME}}", CLI_DISPLAY_NAME)
+    .replaceAll("{{CLI_PACKAGE_NAME}}", PACKAGE_NAME)
+    .replace(
+      /\btrellis (?=(?:init|update|upgrade|uninstall|workflow|mem|channel|platforms)\b)/g,
+      `${CLI_COMMAND} `,
+    );
 }
 
 /**
@@ -97,6 +115,9 @@ export function replacePythonCommandLiterals(content: string): string {
  * - {{EXECUTOR_AI}}          → AI executor description
  * - {{USER_ACTION_LABEL}}    → user action label
  * - {{CLI_FLAG}}             → platform cli flag (e.g. "claude", "codex")
+ * - {{CLI_COMMAND}}          → configured terminal command
+ * - {{CLI_DISPLAY_NAME}}     → configured product display name
+ * - {{CLI_PACKAGE_NAME}}     → configured npm package name
  * - {{#FLAG}}...{{/FLAG}}    → conditional include (when FLAG is true)
  * - {{^FLAG}}...{{/FLAG}}    → negated conditional (when FLAG is false)
  *

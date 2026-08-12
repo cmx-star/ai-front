@@ -164,9 +164,16 @@ describe("resolvePlaceholders", () => {
       expect(result).toBe(expected);
     });
 
-    it("leaves other placeholders untouched when no context", () => {
+    it("resolves global brand placeholders and leaves context placeholders untouched", () => {
       const input = "See {{CMD_REF:brainstorm}} and {{EXECUTOR_AI}}";
       expect(resolvePlaceholders(input)).toBe(input);
+      expect(
+        resolvePlaceholders(
+          "Install {{CLI_PACKAGE_NAME}}, then run {{CLI_COMMAND}} init with {{CLI_DISPLAY_NAME}}",
+        ),
+      ).toBe(
+        "Install @cmx1996/usr-terills, then run usrTerills init with UsrTerills",
+      );
     });
   });
 
@@ -222,6 +229,14 @@ describe("resolvePlaceholders", () => {
   // -----------------------------------------------------------------------
 
   describe("simple substitutions", () => {
+    it("brands existing known CLI command examples", () => {
+      expect(resolvePlaceholders("Run `trellis update`", codexCtx)).toBe(
+        "Run `usrTerills update`",
+      );
+      expect(resolvePlaceholders("Trellis task protocol", codexCtx)).toBe(
+        "Trellis task protocol",
+      );
+    });
     it("resolves {{EXECUTOR_AI}}", () => {
       expect(
         resolvePlaceholders("| `[AI]` | {{EXECUTOR_AI}} |", claudeCtx),
