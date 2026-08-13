@@ -26,6 +26,17 @@ import { AI_TOOLS } from "../types/ai-tools.js";
 // Re-export for backwards compatibility (consumers should prefer constants/version.js)
 export { CLI_COMMAND, CLI_DISPLAY_NAME, VERSION, PACKAGE_NAME };
 
+function handleCommandError(error: unknown): never {
+  console.error(
+    chalk.red("Error:"),
+    error instanceof Error ? error.message : error,
+  );
+  if (process.env.DEBUG || process.env.TRELLIS_DEBUG) {
+    console.error(error instanceof Error ? error.stack : error);
+  }
+  process.exit(1);
+}
+
 /**
  * Check if a Trellis update is available (compare project version with CLI version)
  */
@@ -145,14 +156,7 @@ program
       }
       await init(options);
     } catch (error) {
-      console.error(
-        chalk.red("Error:"),
-        error instanceof Error ? error.message : error,
-      );
-      if (process.env.DEBUG || process.env.TRELLIS_DEBUG) {
-        console.error(error instanceof Error ? error.stack : error);
-      }
-      process.exit(1);
+      handleCommandError(error);
     }
   });
 
@@ -178,14 +182,7 @@ program
         migrate: options.migrate as boolean,
       });
     } catch (error) {
-      console.error(
-        chalk.red("Error:"),
-        error instanceof Error ? error.message : error,
-      );
-      if (process.env.DEBUG || process.env.TRELLIS_DEBUG) {
-        console.error(error instanceof Error ? error.stack : error);
-      }
-      process.exit(1);
+      handleCommandError(error);
     }
   });
 
@@ -204,14 +201,7 @@ program
         dryRun: options.dryRun as boolean,
       });
     } catch (error) {
-      console.error(
-        chalk.red("Error:"),
-        error instanceof Error ? error.message : error,
-      );
-      if (process.env.DEBUG || process.env.TRELLIS_DEBUG) {
-        console.error(error instanceof Error ? error.stack : error);
-      }
-      process.exit(1);
+      handleCommandError(error);
     }
   });
 
@@ -229,14 +219,7 @@ program
         dryRun: options.dryRun as boolean,
       });
     } catch (error) {
-      console.error(
-        chalk.red("Error:"),
-        error instanceof Error ? error.message : error,
-      );
-      if (process.env.DEBUG || process.env.TRELLIS_DEBUG) {
-        console.error(error instanceof Error ? error.stack : error);
-      }
-      process.exit(1);
+      handleCommandError(error);
     }
   });
 
@@ -255,14 +238,7 @@ program
     try {
       runMem(args);
     } catch (error) {
-      console.error(
-        chalk.red("Error:"),
-        error instanceof Error ? error.message : error,
-      );
-      if (process.env.DEBUG || process.env.TRELLIS_DEBUG) {
-        console.error(error instanceof Error ? error.stack : error);
-      }
-      process.exit(1);
+      handleCommandError(error);
     }
   });
 
@@ -299,14 +275,7 @@ program
         console.error(chalk.red("Error:"), error.message);
         process.exit(1);
       }
-      console.error(
-        chalk.red("Error:"),
-        error instanceof Error ? error.message : error,
-      );
-      if (process.env.DEBUG || process.env.TRELLIS_DEBUG) {
-        console.error(error instanceof Error ? error.stack : error);
-      }
-      process.exit(1);
+      handleCommandError(error);
     }
   });
 
@@ -340,14 +309,7 @@ program
         console.log(`  ${p.displayName} (${p.id}) — ${p.configDir}`);
       }
     } catch (error) {
-      console.error(
-        chalk.red("Error:"),
-        error instanceof Error ? error.message : error,
-      );
-      if (process.env.DEBUG || process.env.TRELLIS_DEBUG) {
-        console.error(error instanceof Error ? error.stack : error);
-      }
-      process.exit(1);
+      handleCommandError(error);
     }
   });
 

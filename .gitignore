@@ -152,6 +152,7 @@ vite.config.ts.timestamp-*
 .trellis/.developer
 .trellis/hooks.local.json
 .code-review-graph/
+**/SKILL.md.backup
 
 # Multi-agent temp files
 .session-id

@@ -14,7 +14,15 @@
     "lint": "pnpm --dir packages/core lint && pnpm --dir packages/cli lint",
     "typecheck": "pnpm --dir packages/core build && pnpm --dir packages/cli typecheck",
     "pack:cli": "pnpm --dir packages/cli pack",
-    "publish:package": "node packages/cli/scripts/publish-package.js"
+    "publish:package": "node packages/cli/scripts/publish-package.js",
+    "release": "pnpm --dir packages/cli run release",
+    "release:minor": "pnpm --dir packages/cli run release:minor",
+    "release:major": "pnpm --dir packages/cli run release:major",
+    "release:beta": "pnpm --dir packages/cli run release:beta",
+    "release:rc": "pnpm --dir packages/cli run release:rc",
+    "release:promote": "pnpm --dir packages/cli run release:promote",
+    "release:check": "node packages/cli/scripts/release-preflight.js check-versions",
+    "release:plan": "node packages/cli/scripts/release-preflight.js publish-plan"
   },
   "devDependencies": {
     "husky": "^9.1.7",
